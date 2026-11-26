@@ -1,4 +1,5 @@
-import { log, warn, type StringKey } from '@/utils/shared';
+import type { StringKey } from '@/utils/i18n';
+import { log, warn } from '@/utils/shared';
 import type { Common } from './common';
 
 // Recent form of the match players, from csdeaf.com (which reads the deafcs.net API): K/D, ADR,
@@ -329,7 +330,7 @@ export function matchStats({ feature, t, isMatchPage }: Common) {
         stat(hs, 'HS'),
       ],
       title: t('statsPlayerTitle', {
-        matches: form.matches,
+        count: form.matches,
         queue: name,
         wins: form.wins,
         losses: form.matches - form.wins,
@@ -378,7 +379,7 @@ export function matchStats({ feature, t, isMatchPage }: Common) {
       'team',
       `${queue}:${forms.length}:${kd}:${adr}:${wr}`,
       [stat(kd, 'K/D'), stat(adr, 'ADR'), stat(wr, 'WR')],
-      t('statsTeamTitle', { n: forms.length, queue: QUEUE_NAMES[queue] }),
+      t('statsTeamTitle', { count: forms.length, queue: QUEUE_NAMES[queue] }),
       (el) => header.after(el),
     );
   }

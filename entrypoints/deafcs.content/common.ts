@@ -1,6 +1,7 @@
 // Shared helpers for the feature modules, created once per content script run.
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
-import { DEFAULTS, error, isSettingKey, log, translate, type Settings, type StringKey } from '@/utils/shared';
+import { translate, type StringKey } from '@/utils/i18n';
+import { DEFAULTS, error, isSettingKey, log, type Settings } from '@/utils/shared';
 
 type SettingsListener = (settings: Settings, changedKeys: string[]) => void;
 

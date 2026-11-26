@@ -9,7 +9,9 @@ export default defineConfig({
   }),
   manifest: ({ browser }) => ({
     name: 'DeafCS Tools',
-    description: 'Helper for DeafCS players: auto-accept, player and map stats, server IP copy and auto-join, queue dots.',
+    // Translated in public/_locales (browser.i18n: the browser's language); the popup and the pages use utils/i18n.ts.
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     // "scripting" is for Chrome only: the background injects the content script into tabs open at
     // install time. Firefox does that itself, and that code isn't in the Firefox build.
     permissions: ['storage', 'clipboardWrite', ...(browser === 'firefox' ? [] : ['scripting'])],

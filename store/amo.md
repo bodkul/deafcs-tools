@@ -48,7 +48,7 @@ DeafCS Tools makes playing on deafcs.net easier. Every feature can be turned on 
 • Queue Dots: on the Play page, the seat dots of each game mode light up for the players in queue.
 • Hide Cancelled Matches: removes cancelled matches from the match history on player pages.
 
-Available in English and Russian.
+Available in English, Russian, Ukrainian, Spanish and Portuguese.
 
 The add-on works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. Nothing else leaves your browser. See the privacy policy for details.
 
@@ -70,7 +70,7 @@ DeafCS Tools упрощает игру на deafcs.net. Каждую функц�
 • Точки очереди: на странице Play точки мест у каждого режима загораются по числу игроков в поиске.
 • Скрыть отменённые матчи: убирает отменённые матчи из истории на странице игрока.
 
-Доступно на русском и английском.
+Доступно на русском, украинском, английском, испанском и португальском.
 
 Расширение работает только на deafcs.net. «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на api.csdeaf.com, чтобы посчитать их статистику; её можно выключить. Больше ничего из браузера не уходит. Подробности — в политике конфиденциальности.
 
@@ -84,7 +84,7 @@ DeafCS Tools упрощает игру на deafcs.net. Каждую функц�
 | File | Caption (en-US) | Caption (ru) |
 |---|---|---|
 | `1-popup-en.png` | Every feature in one popup: turn each on or off | Все функции в одном попапе |
-| `2-popup-ru.png` | Available in English and Russian | Доступно на русском и английском |
+| `2-popup-ru.png` | Available in English, Russian, Ukrainian, Spanish and Portuguese | Доступно на русском, украинском, английском, испанском и португальском |
 | `3-toasts-en.png` | Notifications on deafcs.net when the IP is copied and the server is joining | Уведомления на deafcs.net: IP скопирован, подключение к серверу |
 
 Stats on the captain pick and map veto can only be captured during a live match.

@@ -41,7 +41,12 @@ Layout:
 - `entrypoints/popup/`: settings popup (React, Tailwind CSS v4, theme in `style.css`).
 - `components/ui/`: [shadcn/ui](https://ui.shadcn.com) components on [Base UI](https://base-ui.com) (style `base-nova`); add more with `pnpm shadcn add <name>`. They import `cn()` straight from the [`cn`](https://github.com/shadcn-ui/cn) package.
 - `entrypoints/background.ts`: update check for manual installs; in Chrome, injects the content script into tabs open at install time.
-- `utils/shared.ts`: settings, defaults, translations, logging.
+- `utils/shared.ts`: settings, defaults, logging.
+- `utils/i18n.ts`, `utils/locales/`: texts of the popup and the deafcs.net pages with [i18next](https://www.i18next.com), in
+  the language picked in the popup (English, Russian, Ukrainian, Spanish, Brazilian Portuguese). `en.ts` is the source
+  and types every key; plurals use i18next's `_one` / `_few` / `_many` / `_other` keys (the ones each language has) with
+  `count`. `public/_locales/` only translates the manifest
+  description (browser.i18n follows the browser's language).
 - `store/`: store listing texts and screenshots; not part of the build or the sources zip.
 
 To release: bump `version` in `package.json` and in the root `manifest.json`, write the AMO version notes in

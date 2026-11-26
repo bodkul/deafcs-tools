@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "Asistente para jugadores de DeafCS: aceptar partida, estadísticas de jugadores y mapas, copiar IP y unirse al servidor.",
+    "description": "Extension description in the browser and the stores (132 characters at most)."
+  }
+}

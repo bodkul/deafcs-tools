@@ -15,7 +15,14 @@ import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { FlagBr, FlagEs, FlagGb, FlagRu, FlagUa } from '@/components/flags';
 import { cn } from 'cn';
 import {
   checkUpdate,
@@ -25,13 +32,11 @@ import {
   isManualInstall,
   isSettingKey,
   LIMITS,
-  resolveLang,
   STORE,
-  translate,
   UPDATE_CHECK_MS,
   type Settings,
-  type StringKey,
 } from '@/utils/shared';
+import { resolveLang, translate, type Lang, type StringKey } from '@/utils/i18n';
 
 type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled';
 
@@ -57,6 +62,15 @@ const SECTIONS: { title: StringKey; features: { key: SwitchKey; icon: LucideIcon
 
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;
 const VERSION = browser.runtime.getManifest().version;
+
+// Language menu: native names; "auto" (the default) shows the browser's language as picked.
+const LANGUAGES = [
+  { code: 'en', name: 'English', flag: FlagGb },
+  { code: 'ru', name: 'Русский', flag: FlagRu },
+  { code: 'uk', name: 'Українська', flag: FlagUa },
+  { code: 'es', name: 'Español', flag: FlagEs },
+  { code: 'pt', name: 'Português', flag: FlagBr },
+] as const satisfies readonly { code: Lang; name: string; flag: typeof FlagGb }[];
 
 export default function App() {
   const [state, setState] = useState<Settings | null>(null);
@@ -87,6 +101,7 @@ export default function App() {
   }, []);
 
   const lang = resolveLang(state?.lang ?? DEFAULTS.lang);
+  const CurrentFlag = LANGUAGES.find((language) => language.code === lang)!.flag;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -118,24 +133,24 @@ export default function App() {
           </h1>
           <p className="truncate text-[11.5px] text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <ToggleGroup
-          variant="outline"
-          size="sm"
-          spacing={0}
-          aria-label="Language"
-          value={[lang]}
-          onValueChange={([value]) => value && set({ lang: value })}
-        >
-          {(['en', 'ru'] as const).map((code) => (
-            <ToggleGroupItem
-              key={code}
-              value={code}
-              className="h-7 px-2 text-[11px] font-bold data-pressed:bg-primary data-pressed:text-primary-foreground"
-            >
-              {code.toUpperCase()}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label="Language"
+            className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-transparent transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted"
+          >
+            <CurrentFlag className="h-4 w-5.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-40">
+            <DropdownMenuRadioGroup value={lang} onValueChange={(value) => set({ lang: value as Lang })}>
+              {LANGUAGES.map(({ code, name, flag: Flag }) => (
+                <DropdownMenuRadioItem key={code} value={code} className="gap-2.5 py-1.5 data-checked:bg-accent">
+                  <Flag />
+                  {name}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <Separator />

@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "Helper for DeafCS players: auto-accept, player and map stats, server IP copy and auto-join, queue dots.",
+    "description": "Extension description in the browser and the stores (132 characters at most)."
+  }
+}

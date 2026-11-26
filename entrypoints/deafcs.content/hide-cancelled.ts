@@ -2,11 +2,12 @@ import { log } from '@/utils/shared';
 import type { Common } from './common';
 
 // Match history on a player page: https://deafcs.net/players/<id>. Each match is a
-// "group/row" card; a cancelled one has a "Cancelled" status badge instead of a score.
+// "group/row" card; a cancelled one has a status badge instead of a score, in the site's language:
+// "Cancelled", "Отменён", "Скасовано", "Cancelada" (es), "Cancelado" (pt).
 const PLAYER_PAGE_PATH = /^\/players\//;
 const ROW_SELECTOR = '.group\\/row';
 const STATUS_SELECTOR = '.result-cell .result-status';
-const CANCELLED_TEXT = /cancel|отмен/i;
+const CANCELLED_TEXT = /cancel|отмен|скасов/iu;
 const HIDDEN_ATTR = 'data-deafcs-hidden';
 const STYLE_ID = 'deafcs-hide-cancelled';
 

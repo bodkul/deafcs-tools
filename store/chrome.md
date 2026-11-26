@@ -39,7 +39,7 @@ SITE
 • Queue Dots: on the Play page, the seat dots of each game mode light up for the players in queue.
 • Hide Cancelled Matches: removes cancelled matches from the match history on player pages.
 
-Available in English and Russian.
+Available in English, Russian, Ukrainian, Spanish and Portuguese.
 
 The extension works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. Nothing else leaves your browser. No analytics, no ads.
 
