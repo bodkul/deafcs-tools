@@ -52,11 +52,6 @@ once a day whether a newer version exists by downloading a version file from `ra
 about you is sent, but GitHub sees the request like any other download. Installs from the Chrome Web Store or
 Firefox Add-ons never make this request; the store updates them.
 
-## Links
-
-The DeafCS and Guide buttons in the popup open deafcs.net and csdeaf.com in a new tab. Those sites have their own
-privacy policies.
-
 ## Changes and contact
 
 If this policy changes, the new version will be published here with a new date. Questions:
@@ -118,11 +113,6 @@ Steam ID ни в логи, ни в базу данных.
 проверяет, вышла ли новая версия, скачивая файл с версией с `raw.githubusercontent.com`. Данные о вас не
 передаются, но GitHub видит запрос, как и любое скачивание. Установки из Chrome Web Store и Firefox Add-ons этот
 запрос не делают: их обновляет магазин.
-
-## Ссылки
-
-Кнопки «Открыть DeafCS» и «Инструкция» в попапе открывают deafcs.net и csdeaf.com в новой вкладке. У этих сайтов
-свои политики конфиденциальности.
 
 ## Изменения и связь
 

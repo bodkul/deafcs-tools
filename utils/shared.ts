@@ -103,8 +103,6 @@ const STRINGS = {
     matchStatsDesc: 'K/D, ADR, win rate during the match',
     hideCancelled: 'Hide Cancelled Matches',
     hideCancelledDesc: 'Removes them from player history',
-    openSite: 'Open DeafCS',
-    guide: 'Guide',
     statsPlayerTitle: 'Last {matches} {queue} matches: {wins} W / {losses} L',
     statsNoMatches: 'No {queue} matches yet',
     statsMapTitle:
@@ -146,8 +144,6 @@ const STRINGS = {
     matchStatsDesc: 'K/D, ADR и винрейт во время матча',
     hideCancelled: 'Скрыть отменённые матчи',
     hideCancelledDesc: 'Убирает их из истории игрока',
-    openSite: 'Открыть DeafCS',
-    guide: 'Инструкция',
     statsPlayerTitle: 'Последние {matches} матчей {queue}: {wins} побед / {losses} поражений',
     statsNoMatches: 'Нет матчей {queue}',
     statsMapTitle: 'Статистика команды на этой карте:матчи её игроков здесь из последних 30 матчей {queue} каждого',

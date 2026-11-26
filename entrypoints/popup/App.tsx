@@ -1,19 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BarChart3,
-  BookOpen,
   CircleCheckBig,
   ClipboardCopy,
   Download,
   Ellipsis,
   EyeOff,
-  ExternalLink,
   Rocket,
   type LucideIcon,
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
@@ -60,7 +57,6 @@ const SECTIONS: { title: StringKey; features: { key: SwitchKey; icon: LucideIcon
 
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;
 const VERSION = browser.runtime.getManifest().version;
-const GUIDE_URL = 'https://csdeaf.com/tools';
 
 export default function App() {
   const [state, setState] = useState<Settings | null>(null);
@@ -79,7 +75,8 @@ export default function App() {
     };
     browser.storage.onChanged.addListener(onChanged);
 
-    isManualInstall().then(setManual);
+    // `pnpm dev` builds are loaded by hand too, but by the developer: no store banner there.
+    if (!import.meta.env.DEV) isManualInstall().then(setManual);
     browser.storage.local.get(DEFAULTS).then((stored) => {
       setState(stored as Settings);
       // Browsers that stay open for days never fire onStartup, so the popup catches up.
@@ -157,7 +154,7 @@ export default function App() {
         </a>
       )}
 
-      <main className="px-3.5">
+      <main className="px-3.5 pb-3.5">
         {SECTIONS.map(({ title, features }) => (
           <section key={title} className="mt-2.5">
             <h2 className="mb-1.5 ml-0.5 text-[10.5px] font-bold tracking-widest text-muted-foreground/70 uppercase">
@@ -200,28 +197,6 @@ export default function App() {
           </section>
         ))}
       </main>
-
-      <Separator className="mt-2.5" />
-
-      <footer className="flex gap-1.5 px-3.5 py-2.5">
-        <Button
-          nativeButton={false}
-          render={<a href="https://deafcs.net" target="_blank" rel="noreferrer" />}
-          className="h-8 flex-1 font-semibold"
-        >
-          <ExternalLink />
-          {t('openSite')}
-        </Button>
-        <Button
-          nativeButton={false}
-          render={<a href={GUIDE_URL} target="_blank" rel="noreferrer" />}
-          variant="outline"
-          className="h-8 flex-1 font-semibold"
-        >
-          <BookOpen />
-          {t('guide')}
-        </Button>
-      </footer>
     </>
   );
 }
