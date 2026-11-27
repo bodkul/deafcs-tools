@@ -40,7 +40,7 @@ DeafCS Tools makes playing on deafcs.net easier. Every feature can be turned on 
 
 **Match**
 • Auto-Ready: presses READY when a match is found, after a delay you choose (1–10 seconds).
-• Player & Map Stats: from the captain pick to the end of the match, shows K/D, ADR, win rate and headshot rate of each player over their last 30 matches in the queue (on the player cards, then in the scoreboard); on the map veto, shows each team's win rate on every map.
+• Player & Map Stats: from the captain pick on, and still after the match is over, shows K/D, ADR, win rate and headshot rate of each player over their last 30 matches in the queue (on the player cards, then in the scoreboard); on the map veto, shows each team's win rate on every map.
 • Copy Server IP: when the match server is ready, copies the connect command to your clipboard.
 • Auto Join Server: presses the site's Join Server button for you once the server is ready (off by default).
 

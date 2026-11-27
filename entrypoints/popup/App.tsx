@@ -206,6 +206,25 @@ export default function App() {
                       />
                     </div>
                   )}
+                  {key === 'matchStats' && state.matchStats && (
+                    <label
+                      htmlFor="matchStatsDetails"
+                      className="mx-3 flex cursor-pointer items-center gap-3 border-t border-dashed border-input pt-2 pb-2.5"
+                    >
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-xs font-semibold">{t('matchStatsDetails')}</span>
+                        <span className="text-[11px] leading-snug text-muted-foreground">
+                          {t('matchStatsDetailsDesc')}
+                        </span>
+                      </span>
+                      <Switch
+                        id="matchStatsDetails"
+                        size="sm"
+                        checked={state.matchStatsDetails}
+                        onCheckedChange={(checked) => set({ matchStatsDetails: checked })}
+                      />
+                    </label>
+                  )}
                 </Feature>
               ))}
             </div>

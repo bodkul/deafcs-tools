@@ -4,10 +4,11 @@ import type { Common } from './common';
 
 // Recent form of the match players, from csdeaf.com (which reads the deafcs.net API): K/D, ADR,
 // win and headshot rate on every player card from the captain pick through the veto (free players
-// and team panels) and under every player on the scoreboard while the server bar is up (warmup
-// and live), and each team's win rate, K/D and ADR on every map of the map veto (team 1 on
+// and team panels) and under every player on the scoreboard (warmup, live and after the match is
+// over), and each team's win rate, K/D and ADR on every map of the map veto (team 1 on
 // the left of the tile, team 2 on the right). Counted over the newest 30 matches in the queue of
-// this match (Competitive, Pro, Wingman and Duel apart). Also: each player's roles (sniper, entry,
+// this match (Competitive, Pro, Wingman and Duel apart); maps over the newest 100, roles over all
+// of the player's matches. Also: each player's roles (sniper, entry,
 // clutcher, support, anchor, worked out by the server) under their stats, the team's averages
 // under its panel header, and on the veto the map each team should ban or keep.
 // `pnpm dev` asks a local csdeaf (its Aspire AppHost): the web app on https://localhost:5173 proxies
@@ -25,12 +26,13 @@ const PICK_CARD = '[data-testid^="captain-pick-player-"]';
 const VETO_MAP = '[data-testid^="veto-map-"]';
 const PLAYER_LINK = 'a[href^="/players/"]';
 // The pick and veto panels are gone once the server is up; the scoreboard tab (one tbody per
-// team, the player in the first, sticky cell) is all that lists the players then. Only while the
-// server bar is shown, so finished matches keep their scoreboard as it is.
-const SERVER_BAR = '[data-server-bar]';
+// team, the player in the first, sticky cell) is all that lists the players then, and still does
+// once the match is over.
 const BOARD_ROW = '[id$="-content-scoreboard"] tbody > tr';
 
 const MARK = 'data-deafcs-stats';
+// On <html> while the details (matches and ELO, maps, roles) are shown; the four numbers alone otherwise.
+const DETAILS = 'data-deafcs-stats-details';
 const STYLE_ID = 'deafcs-match-stats';
 
 // The pick card is a fixed-height row (avatar, name, ELO) with no room to spare: the stats go
@@ -44,36 +46,152 @@ const CSS = `
     row-gap: 0;
     padding-bottom: 6px;
   }
-  [${MARK}="player"] {
-    flex: 0 0 100%;
+  /* A player's block: the four main numbers, then the details (matches counted and the ELO they
+     brought, the most played maps, the role scores). The details show in place while they are on
+     (a click on the numbers), else in a card while the pointer is on the block. */
+  :is([${MARK}="player"], [${MARK}="row"]), [${MARK}] .details {
     display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 0 2px;
-    font: 500 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+    flex-direction: column;
+    gap: 5px;
+  }
+  :is([${MARK}="player"], [${MARK}="row"]), [${MARK}="pop"] {
+    flex: 0 0 100%;
+    margin-top: 5px;
+    font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
     font-variant-numeric: tabular-nums;
     color: hsl(var(--muted-foreground));
     white-space: nowrap;
   }
-  [${MARK}="player"] b { color: hsl(var(--foreground)); font-weight: 600; }
-  /* Roles, one chip each in the role's color: a line of their own on the cards, at the end of
-     the scoreboard row. */
-  [${MARK}="roles"] {
-    flex: 0 0 100%;
+  [${MARK}] b { color: hsl(var(--foreground)); font-weight: 700; }
+  [${MARK}] .good, [${MARK}] b.good { color: hsl(142 65% 55%); }
+  [${MARK}] .bad, [${MARK}] b.bad { color: hsl(0 75% 65%); }
+  html:not([${DETAILS}]) :is([${MARK}="player"], [${MARK}="row"]) > .details { display: none; }
+  /* Shown in place: a card of its own under the numbers, like the one on hover. */
+  [${MARK}="player"] > .details {
+    padding: 6px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 6px;
+    background: hsl(var(--foreground) / 0.03);
+  }
+  [${MARK}] .stats { cursor: pointer; }
+  /* The details card, on top of everything, under (or over) the hovered block. */
+  [${MARK}="pop"] {
+    position: fixed;
+    z-index: 2147483000;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 8px;
+    background: hsl(var(--popover, var(--card)));
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+  }
+  [${MARK}] .meta {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px 2px 0;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  [${MARK}] .meta .elo { font-weight: 700; }
+  /* Four equal cells (value over label) on a quiet strip, so the numbers line up from card to
+     card and row to row whatever their width. */
+  [${MARK}] .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 3px 0;
+    border-radius: 6px;
+    background: hsl(var(--foreground) / 0.05);
+  }
+  [${MARK}] .stats > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  [${MARK}] .stats > span + span { border-left: 1px solid hsl(var(--foreground) / 0.08); }
+  [${MARK}] .stats > .empty { grid-column: 1 / -1; }
+  [${MARK}] .stats b { font-size: 12.5px; line-height: 1.15; }
+  [${MARK}] .l {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  /* The maps, four to a row (the pool of eight on two): short name, matches, K/D, each in its own
+     column so they line up from row to row. Where four don't fit with the matches (a narrow
+     card), the matches go: they are in the title. */
+  [${MARK}] .maps {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px 8px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+  [${MARK}] .maps > span {
+    display: grid;
+    grid-template-columns: 27px 1fr auto; /* the widest short name, bold capitals: "OVP" */
+    align-items: baseline;
+    column-gap: 3px;
+  }
+  @container (max-width: 270px) {
+    [${MARK}] .maps > span { grid-template-columns: 27px 1fr; }
+    [${MARK}] .maps .c { display: none; }
+  }
+  [${MARK}] .maps .n { color: hsl(var(--foreground)); font-weight: 700; letter-spacing: 0.03em; }
+  [${MARK}] .maps .c { opacity: 0.7; }
+  [${MARK}] .maps b { text-align: right; }
+  [${MARK}] .maps .none { opacity: 0.45; }
+  [${MARK}] .maps .none b { font-weight: 500; }
+  /* Role scores, one cell each in the role's color; the player's roles (50 and up) stand out.
+     Short names where the cells are narrow (the scoreboard). */
+  [${MARK}] .roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+    gap: 3px;
   }
   [${MARK}] .role {
-    padding: 1px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 0 3px;
     border-radius: 4px;
-    font: 700 10px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
     color: var(--role);
-    background: color-mix(in srgb, var(--role) 18%, transparent);
+    background: color-mix(in srgb, var(--role) 8%, transparent);
+    opacity: 0.6;
+  }
+  [${MARK}] .role.on { background: color-mix(in srgb, var(--role) 20%, transparent); opacity: 1; }
+  [${MARK}] .role .l { font-size: 8.5px; font-weight: 700; letter-spacing: 0.03em; opacity: 1; }
+  [${MARK}] .role b { color: inherit; font-size: 12px; }
+  [${MARK}] .role .short, [${MARK}="row"] .role .full { display: none; }
+  [${MARK}="row"] .role .short { display: inline; }
+  /* Scoreboard name cell (220px, 110px on phones): one thin line under the player, so the row
+     barely grows, and the details only on hover. Past the report button's spacer (20px + 4px gap)
+     so it starts at the avatar; the top margin clears the career level badge, which hangs 6px
+     below the avatar. */
+  [${MARK}="row"] { margin: 6px 0 0 24px; }
+  [${MARK}="row"] > .details { display: none !important; }
+  /* The four numbers on one thin line, on the pick cards and on the scoreboard alike (the details
+     in the card on hover). On the scoreboard, one line whatever the cell's width (it is narrower
+     on some matches): spread over it, tight; wrapped only on phones. */
+  :is([${MARK}="player"], [${MARK}="row"]) .stats {
+    display: flex;
+    justify-content: space-between;
+    column-gap: 4px;
+    max-width: 190px;
+    padding: 0;
+    background: none;
+  }
+  [${MARK}="row"] .stats { cursor: default; }
+  :is([${MARK}="player"], [${MARK}="row"]) .stats > span { flex-direction: row; align-items: baseline; gap: 2px; }
+  :is([${MARK}="player"], [${MARK}="row"]) .stats > span + span { border-left: 0; }
+  :is([${MARK}="player"], [${MARK}="row"]) .stats b { font-size: 11.5px; }
+  :is([${MARK}="player"], [${MARK}="row"]) .stats .l { font-size: 8.5px; letter-spacing: 0.03em; }
+  @media (max-width: 767px) {
+    [${MARK}="row"] { margin-left: 0; }
+    [${MARK}="row"] .stats { flex-wrap: wrap; justify-content: flex-start; column-gap: 6px; }
   }
   /* Team averages under the panel header (name, average ELO), above the slot pips. */
   [${MARK}="team"] {
@@ -86,19 +204,6 @@ const CSS = `
     color: hsl(var(--muted-foreground));
   }
   [${MARK}="team"] b { color: hsl(var(--foreground)); font-weight: 600; }
-  /* Under the player in the scoreboard's name cell (220px, 110px on phones: wraps there).
-     The margin clears the career level badge, which hangs 6px below the avatar. */
-  [${MARK}="row"] {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 7px;
-    margin-top: 6px;
-    font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-variant-numeric: tabular-nums;
-    color: hsl(var(--foreground) / 0.6);
-  }
-  [${MARK}="row"] > span { white-space: nowrap; }
-  [${MARK}="row"] b { color: hsl(var(--foreground)); font-weight: 600; }
   /* One block per team, team 1 in the tile's top left corner and team 2 in the top right: the
      team tag in the team's color, then value and label rows (win rate with its matches, K/D,
      ADR). The better of the two teams' values is green. */
@@ -163,16 +268,27 @@ interface PlayerForm {
   headshotRate: number | null;
   maps: MapRecord[];
   roles?: string[] | null; // an older API (or its cached answer) has none
+  roleScores?: Record<string, number> | null; // 0-100, the roles at 50 and up; an older API has none
+  eloChange?: number | null; // over the counted matches; an older API has none
 }
 
-// Roles the server gives out, with their chip color and the hint that explains them.
-const ROLES: Record<string, { color: string; hint: StringKey }> = {
-  sniper: { color: 'hsl(0 80% 66%)', hint: 'roleSniper' },
-  entry: { color: 'hsl(28 95% 60%)', hint: 'roleEntry' },
-  clutcher: { color: 'hsl(275 75% 72%)', hint: 'roleClutcher' },
-  support: { color: 'hsl(170 65% 50%)', hint: 'roleSupport' },
-  anchor: { color: 'hsl(210 90% 66%)', hint: 'roleAnchor' },
+// Roles the server gives out, in its order, with their color, short name (narrow cells) and the
+// hint that explains them.
+const ROLES: Record<string, { color: string; short: string; hint: StringKey }> = {
+  sniper: { color: 'hsl(0 80% 66%)', short: 'awp', hint: 'roleSniper' },
+  entry: { color: 'hsl(28 95% 60%)', short: 'ent', hint: 'roleEntry' },
+  clutcher: { color: 'hsl(275 75% 72%)', short: 'clt', hint: 'roleClutcher' },
+  support: { color: 'hsl(170 65% 50%)', short: 'sup', hint: 'roleSupport' },
+  anchor: { color: 'hsl(210 90% 66%)', short: 'anc', hint: 'roleAnchor' },
 };
+
+// Maps of the deafcs.net veto, in its order: always on a player's block, played or not, so every
+// map sits in the same place on every player. Update when the site's pool changes.
+const MAP_POOL = ['de_ancient', 'de_anubis', 'de_inferno', 'de_mirage', 'de_nuke', 'de_dust2', 'de_cbble', 'de_cache'];
+
+// "MIR" for de_mirage; other maps: their first three letters.
+const MAP_SHORT: Record<string, string> = { de_dust2: 'DUS', de_overpass: 'OVP', de_train: 'TRN', de_cbble: 'CBL' };
+const shortMap = (map: string) => MAP_SHORT[map] ?? map.replace(/^[a-z]+_/, '').slice(0, 3).toUpperCase();
 
 // Matches both teams need on a map before the veto suggests banning or keeping it.
 const HINT_MIN_MATCHES = 3;
@@ -207,9 +323,8 @@ const idsIn = (root: Element | null): string[] =>
     ? [...new Set([...root.querySelectorAll(PLAYER_LINK)].map(steamIdOf).filter((id): id is string => !!id))]
     : [];
 
-// Name cells of the scoreboard with their player's Steam ID, while the server bar is shown.
+// Name cells of the scoreboard with their player's Steam ID.
 function boardCells() {
-  if (!document.querySelector(SERVER_BAR)) return [];
   return [...document.querySelectorAll<HTMLTableRowElement>(BOARD_ROW)].flatMap((row) => {
     const cell = row.cells[0];
     const link = cell?.querySelector(PLAYER_LINK);
@@ -219,6 +334,9 @@ function boardCells() {
 }
 
 const pct = (part: number, whole: number) => Math.round((part * 100) / whole);
+
+// Green at or above good, red at or below bad, plain in between.
+const toneOf = (value: number, bad: number, good: number) => (value >= good ? 'good' : value <= bad ? 'bad' : '');
 
 // Builds an element. Strings go in as text, never as HTML: API values can't inject markup.
 function h(tag: string, attrs: Record<string, string>, ...children: (Node | string)[]) {
@@ -277,10 +395,73 @@ function teamLabels() {
 
 function restore() {
   document.getElementById(STYLE_ID)?.remove();
+  document.documentElement.removeAttribute(DETAILS);
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
-export function matchStats({ feature, t, isMatchPage }: Common) {
+export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Common) {
+  let details = false;
+  let popFor: Element | null = null; // block the details card is shown for
+  onSettings((settings) => {
+    details = settings.matchStatsDetails;
+    if (details && !popFor?.matches(`[${MARK}="row"]`)) hidePop();
+    if (!document.getElementById(STYLE_ID)) return; // off, or nothing shown yet: ensureStyle sets it
+    document.documentElement.toggleAttribute(DETAILS, details);
+  });
+
+  // A click on the four numbers shows or hides the details on every player, and is remembered.
+  // Capture phase: on a captain pick card the click must not pick the player.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest(`[${MARK}="player"] > .stats`) || !isAlive()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      hidePop();
+      browser.storage.local.set({ matchStatsDetails: !details });
+    },
+    true,
+  );
+
+  // The details card: one for the page, in <body> (the scoreboard's cells are transformed and
+  // scroll inside the table, so a card in them would be cut off), filled from the hovered block.
+
+  function hidePop() {
+    popFor = null;
+    document.querySelector(`body > [${MARK}="pop"]`)?.remove();
+  }
+
+  function showPop(block: Element) {
+    const source = block.querySelector(':scope > .details');
+    const strip = block.querySelector(':scope > .stats');
+    if (!source || !strip || !document.body) return hidePop();
+    let pop = document.querySelector<HTMLElement>(`body > [${MARK}="pop"]`);
+    if (!pop) {
+      pop = h('div', { [MARK]: 'pop' }) as HTMLElement;
+      document.body.appendChild(pop);
+    }
+    popFor = block;
+    pop.replaceChildren(source.cloneNode(true));
+    const r = strip.getBoundingClientRect();
+    const width = Math.max(r.width, 300); // room for four maps to a row with their matches
+    pop.style.width = `${width}px`;
+    pop.style.left = `${Math.max(4, Math.min(r.left, innerWidth - width - 4))}px`;
+    const height = pop.offsetHeight;
+    pop.style.top = `${r.bottom + 6 + height <= innerHeight ? r.bottom + 6 : Math.max(4, r.top - 6 - height)}px`;
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    if (!isAlive()) return;
+    const block =
+      e.target instanceof Element
+        ? e.target.closest(details ? `[${MARK}="row"]` : `[${MARK}="player"], [${MARK}="row"]`)
+        : null;
+    if (block === popFor) return;
+    if (block) showPop(block);
+    else hidePop();
+  });
+  addEventListener('scroll', hidePop, true);
+
   // "queue:steamId" -> { form, at }; failed lookups -> { form: null, at }.
   const forms = new Map<string, CacheEntry>();
   const pending = new Set<string>();
@@ -317,45 +498,140 @@ export function matchStats({ feature, t, isMatchPage }: Common) {
     }
   }
 
-  function playerBlock(form: PlayerForm, queue: Queue) {
-    const name = QUEUE_NAMES[queue];
-    if (!form.matches) return { content: ['—'], title: t('statsNoMatches', { queue: name }) };
+  // Matches counted with their wins and losses, and the ELO they brought.
+  function metaLine(form: PlayerForm) {
+    const elo = form.eloChange;
+    return h(
+      'div',
+      { class: 'meta' },
+      h('span', {}, `${t('statsMatches', { count: form.matches })} · ${form.wins}W ${form.matches - form.wins}L`),
+      ...(elo == null
+        ? []
+        : [
+            h(
+              'span',
+              { class: `elo ${elo > 0 ? 'good' : elo < 0 ? 'bad' : ''}`, title: t('statsEloTitle') },
+              `ELO ${elo > 0 ? '+' : elo < 0 ? '−' : '±'}${Math.abs(elo)}`,
+            ),
+          ]),
+    );
+  }
+
+  // On the cards the strip says how to show the details in place; the scoreboard shows them on
+  // hover only.
+  function statsGrid(form: PlayerForm, kind: 'player' | 'row') {
+    if (!form.matches) return h('div', { class: 'stats' }, h('span', { class: 'empty' }, '—'));
     const hs = form.headshotRate == null ? '—' : `${form.headshotRate}%`;
-    const stat = (value: string, label: string) => h('span', {}, h('b', {}, value), ` ${label}`);
-    return {
-      content: [
-        stat(Number(form.kd).toFixed(2), 'K/D'),
-        stat(String(Math.round(form.adr)), 'ADR'),
-        stat(`${pct(form.wins, form.matches)}%`, 'WR'),
-        stat(hs, 'HS'),
-      ],
-      title: t('statsPlayerTitle', {
-        count: form.matches,
-        queue: name,
-        wins: form.wins,
-        losses: form.matches - form.wins,
-      }),
-    };
+    const kd = Number(form.kd);
+    const adr = Math.round(form.adr);
+    const wr = pct(form.wins, form.matches);
+    const stat = (value: string, label: string, tone = '') =>
+      h('span', {}, h('b', tone ? { class: tone } : {}, value), h('span', { class: 'l' }, label));
+    return h(
+      'div',
+      kind === 'player' ? { class: 'stats', title: t('statsDetailsHint') } : { class: 'stats' },
+      stat(kd.toFixed(2), 'K/D', toneOf(kd, 0.9, 1.1)),
+      stat(String(adr), 'ADR', toneOf(adr, 65, 85)),
+      stat(`${wr}%`, 'WR', toneOf(wr, 45, 55)),
+      stat(hs, 'HS'),
+    );
   }
 
-  function roleChips(form: PlayerForm) {
-    return (form.roles ?? []).flatMap((role) => {
+  // The pool's maps (none played: no record), then any other map the player played, most played
+  // first.
+  function playerMaps(form: PlayerForm): { map: string; record?: MapRecord }[] {
+    const byMap = new Map(form.maps.map((m) => [m.map, m]));
+    return [
+      ...MAP_POOL.map((map) => ({ map, record: byMap.get(map) })),
+      ...form.maps.filter((m) => !MAP_POOL.includes(m.map) && m.matches > 0).map((m) => ({ map: m.map, record: m })),
+    ];
+  }
+
+  // Every map of the pool and the others played: short name, matches and K/D there (the win rate
+  // from an older API without the sums), 0.00 where none were played; the full line in the title.
+  function mapsGrid(form: PlayerForm) {
+    return [
+      h(
+        'div',
+        { class: 'maps' },
+        ...playerMaps(form).map(({ map, record: m }) => {
+          if (!m?.matches) {
+            return h(
+              'span',
+              { class: 'none', title: `${map}: ${t('statsNoMapMatches')}` },
+              h('span', { class: 'n' }, shortMap(map)),
+              h('span', { class: 'c' }, '0'),
+              h('b', {}, '0.00'),
+            );
+          }
+          const kd = m.kills == null ? null : m.deaths ? m.kills / m.deaths : m.kills;
+          const rate = pct(m.wins, m.matches);
+          const line = t('statsMapLine', { rate, wins: m.wins, matches: m.matches });
+          const value =
+            kd == null
+              ? h('b', { class: toneOf(rate, 45, 55) }, `${rate}%`)
+              : h('b', { class: toneOf(kd, 0.9, 1.1) }, kd.toFixed(2));
+          return h(
+            'span',
+            { title: `${m.map}: ${line}${kd == null ? '' : `, K/D ${kd.toFixed(2)}`}` },
+            h('span', { class: 'n' }, shortMap(m.map)),
+            h('span', { class: 'c' }, String(m.matches)),
+            value,
+          );
+        }),
+      ),
+    ];
+  }
+
+  // Every role's score, the player's roles standing out. An older API sends only the roles: those
+  // alone, without a score.
+  function roleCells(form: PlayerForm) {
+    const scores = form.roleScores;
+    const roles = new Set(form.roles ?? []);
+    const shown = scores && Object.keys(scores).length ? Object.keys(ROLES) : [...roles];
+    const cells = shown.flatMap((role) => {
       const known = ROLES[role];
-      return known ? [h('span', { class: 'role', style: `--role:${known.color}`, title: t(known.hint) }, role)] : [];
+      if (!known) return [];
+      const score = scores?.[role];
+      const on = roles.has(role) || (score ?? 0) >= 50;
+      return [
+        h(
+          'span',
+          {
+            class: on ? 'role on' : 'role',
+            style: `--role:${known.color}`,
+            title: score == null ? t(known.hint) : `${t(known.hint)} (${score}/100)`,
+          },
+          h('span', { class: 'l' }, h('span', { class: 'full' }, role), h('span', { class: 'short' }, known.short)),
+          ...(score == null ? [] : [h('b', {}, String(score))]),
+        ),
+      ];
     });
+    return cells.length ? [h('div', { class: 'roles' }, ...cells)] : [];
   }
 
-  // The stats; on the cards the roles go on a line of their own, on the scoreboard row at its end.
   function renderForm(host: Element, kind: 'player' | 'row', queue: Queue, id: string) {
     const form = cached(queue, id)?.form;
     if (!form) return;
-    const { content, title } = playerBlock(form, queue);
-    const chips = roleChips(form);
-    const key = `${queue}:${id}:${form.matches}:${form.kd}:${form.adr}:${form.wins}:${form.headshotRate}:${form.roles}`;
-    if (kind === 'row') return put(host, kind, key, [...content, ...chips], title);
+    // No title over the details card: the card says the same. Only "no matches" needs saying.
+    const title = form.matches ? '' : t('statsNoMatches', { queue: QUEUE_NAMES[queue] });
+    const content = form.matches
+      ? [statsGrid(form, kind), h('div', { class: 'details' }, metaLine(form), ...mapsGrid(form), ...roleCells(form))]
+      : [statsGrid(form, kind)];
+    const key = [
+      queue,
+      id,
+      form.matches,
+      form.kd,
+      form.adr,
+      form.wins,
+      form.headshotRate,
+      form.eloChange,
+      form.roles,
+      JSON.stringify(form.roleScores ?? null),
+      form.maps.map((m) => `${m.map}${m.matches}${m.kills}`),
+    ].join(':');
     put(host, kind, key, content, title);
-    if (chips.length) put(host, 'roles', key, chips, '');
-    else host.querySelector(`:scope > [${MARK}="roles"]`)?.remove();
   }
 
   // Averages of a team's players with matches in the queue, under the panel header.
@@ -532,8 +808,6 @@ export function matchStats({ feature, t, isMatchPage }: Common) {
     const picking = document.querySelector(PICK_CARD);
     const veto = document.querySelector(VETO_MAP);
     const board = boardCells();
-    // The server bar went away (match over): the scoreboard has real numbers now.
-    if (!board.length) for (const el of document.querySelectorAll(`[${MARK}="row"]`)) el.remove();
     const teams = TEAM_SELECTORS.map((sel) => idsIn(document.querySelector(sel)));
     if (!queue || (!picking && !veto && !board.length && !teams.flat().length)) return;
 
@@ -543,6 +817,7 @@ export function matchStats({ feature, t, isMatchPage }: Common) {
     load(queue, all, check);
 
     ensureStyle();
+    document.documentElement.toggleAttribute(DETAILS, details);
     if (picking) renderPick(queue);
     renderTeams(queue, teams);
     if (veto && teams.every((ids) => ids.length)) renderVeto(queue, teams);
