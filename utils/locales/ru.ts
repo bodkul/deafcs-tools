@@ -2,9 +2,20 @@ import type { SlavicMessages } from '../i18n';
 
 // Russian: every English key; plurals as _one / _few / _many / _other.
 export const ru: SlavicMessages = {
-  subtitle: 'Помощник для deafcs.net',
-  sectionMatch: 'Матч',
-  sectionSite: 'Сайт',
+  powerOff: 'Выключить DeafCS Tools',
+  powerOn: 'Включить DeafCS Tools',
+  stateOn: 'Включено',
+  stateOff: 'Выключено',
+  stateCount: 'Включено {{on}} из {{total}}',
+  sectionServer: 'Сервер матча',
+  sectionMatchmaking: 'Матчмейкинг',
+  sectionHistory: 'История матчей',
+  // Home page tiles: short, so they fit half the popup's width.
+  tileAutoReadyOn: 'Автопринятие · {{n}} сек',
+  tileMatchStats: 'Статистика',
+  tileServer: 'Сервер матча',
+  back: 'Назад',
+  allUpdates: 'Все обновления на csdeaf.com',
   autoReady: 'Авто-принятие матча',
   autoReadyDesc: 'Сам нажимает READY, когда матч найден',
   delay: 'Задержка перед принятием',
@@ -18,7 +29,7 @@ export const ru: SlavicMessages = {
   matchStats: 'Статистика игроков и карт',
   matchStatsDesc: 'K/D, ADR и винрейт во время матча',
   hideCancelled: 'Скрыть отменённые матчи',
-  hideCancelledDesc: 'Убирает их из истории игрока',
+  hideCancelledDesc: 'Отменённые матчи не показываются в истории матчей на странице игрока',
   statsNoMatches: 'Нет матчей {{queue}}',
   statsMatches_one: '{{count}} матч',
   statsMatches_few: '{{count}} матча',

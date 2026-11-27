@@ -1,18 +1,23 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   BarChart3,
-  CircleCheckBig,
-  ClipboardCopy,
+  ChevronLeft,
+  ChevronRight,
   Download,
-  Ellipsis,
-  EyeOff,
-  Rocket,
+  ExternalLink,
+  Globe,
+  History,
+  Power,
+  Server,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -37,31 +42,26 @@ import {
   type Settings,
 } from '@/utils/shared';
 import { resolveLang, translate, type Lang, type StringKey } from '@/utils/i18n';
+import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
+// The popup: a home page (quick switches, the sections, what's new) and one page per section,
+// opened from its tile and left with Back.
 type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled';
+type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'history';
 
-const SECTIONS: { title: StringKey; features: { key: SwitchKey; icon: LucideIcon }[] }[] = [
-  {
-    title: 'sectionMatch',
-    // In the order a match goes: accept, captain pick and map veto, server.
-    features: [
-      { key: 'autoReady', icon: CircleCheckBig },
-      { key: 'matchStats', icon: BarChart3 },
-      { key: 'copyServerIp', icon: ClipboardCopy },
-      { key: 'autoJoinServer', icon: Rocket },
-    ],
-  },
-  {
-    title: 'sectionSite',
-    features: [
-      { key: 'queueDots', icon: Ellipsis },
-      { key: 'hideCancelled', icon: EyeOff },
-    ],
-  },
-];
+// Sections by what they are for, in the order a match goes: matchmaking (queue, accept), the
+// match (stats, server), then the match history.
+const SECTION_FEATURES = {
+  matchmaking: ['autoReady', 'queueDots'],
+  server: ['copyServerIp', 'autoJoinServer'],
+} as const satisfies Record<string, SwitchKey[]>;
 
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;
 const VERSION = browser.runtime.getManifest().version;
+const SITE_URL = 'https://csdeaf.com/tools';
+
+// The newest release this build has (dev builds: the newest one, to see it before the version bump).
+const RELEASE = RELEASES.find((r) => import.meta.env.DEV || !isNewer(r.version, VERSION));
 
 // Language menu: native names; "auto" (the default) shows the browser's language as picked.
 const LANGUAGES = [
@@ -72,9 +72,12 @@ const LANGUAGES = [
   { code: 'pt', name: 'Português', flag: FlagBr },
 ] as const satisfies readonly { code: Lang; name: string; flag: typeof FlagGb }[];
 
+type T = (key: StringKey, vars?: Record<string, string | number>) => string;
+
 export default function App() {
   const [state, setState] = useState<Settings | null>(null);
   const [manual, setManual] = useState(false);
+  const [page, setPage] = useState<Page>('home');
 
   useEffect(() => {
     const onChanged = (changes: Record<string, { newValue?: unknown }>, area: string) => {
@@ -101,7 +104,6 @@ export default function App() {
   }, []);
 
   const lang = resolveLang(state?.lang ?? DEFAULTS.lang);
-  const CurrentFlag = LANGUAGES.find((language) => language.code === lang)!.flag;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -109,165 +111,301 @@ export default function App() {
 
   if (!state) return null;
 
-  const t = (key: StringKey, vars?: Record<string, string | number>) => translate(state.lang, key, vars);
+  const t: T = (key, vars) => translate(state.lang, key, vars);
   const set = (values: Partial<Settings>) => {
     // Optimistic: the slider must follow the pointer without waiting for storage.onChanged.
     setState((prev) => (prev ? { ...prev, ...values } : prev));
     browser.storage.local.set(values);
   };
-  // Compared with the running version; manual installs see the store banner either way.
-  const updateAvailable = isNewer(state.updateLatest, VERSION);
+  const toggle = (key: SwitchKey | 'matchStatsDetails' | 'enabled') => (checked: boolean) => set({ [key]: checked });
   // Clamped: values saved before the range changed may lie outside it.
   const delay = clamp('autoReadyDelaySec', state.autoReadyDelaySec);
+  const onOff = (on: boolean) => t(on ? 'stateOn' : 'stateOff');
+  const countOn = (keys: readonly SwitchKey[]) =>
+    t('stateCount', { on: keys.filter((k) => state[k]).length, total: keys.length });
+
+  const featureCard = (key: SwitchKey) => (
+    <SettingCard key={key} title={t(key)} desc={t(`${key}Desc` as StringKey)} checked={state[key]} onChange={toggle(key)} />
+  );
+
+  let content: ReactNode;
+  switch (page) {
+    case 'matchmaking':
+      content = (
+        <SubPage title={t('sectionMatchmaking')} onBack={() => setPage('home')} t={t}>
+          {featureCard('autoReady')}
+          {/* Auto-Ready's delay, right under it; dimmed while Auto-Ready is off. */}
+          <Card size="sm" className={cn(!state.autoReady && 'opacity-50')}>
+            <CardHeader>
+              <CardTitle id="delayLabel">{t('delay')}</CardTitle>
+              <CardAction className="font-medium tabular-nums">{t('delayValue', { n: delay })}</CardAction>
+            </CardHeader>
+            <CardContent>
+              <Slider
+                aria-labelledby="delayLabel"
+                disabled={!state.autoReady}
+                min={DELAY_MIN}
+                max={DELAY_MAX}
+                step={1}
+                value={[delay]}
+                onValueChange={(value) => set({ autoReadyDelaySec: Array.isArray(value) ? value[0] : value })}
+              />
+              <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular-nums">
+                <span>{t('delayValue', { n: DELAY_MIN })}</span>
+                <span>{t('delayValue', { n: DELAY_MAX })}</span>
+              </div>
+            </CardContent>
+          </Card>
+          {featureCard('queueDots')}
+        </SubPage>
+      );
+      break;
+    case 'stats':
+      content = (
+        <SubPage title={t('matchStats')} onBack={() => setPage('home')} t={t} checked={state.matchStats} onChange={toggle('matchStats')}>
+          <p className="text-sm text-muted-foreground">{t('matchStatsDesc')}</p>
+          <div className={cn('grid gap-2', !state.matchStats && 'pointer-events-none opacity-45')}>
+            <SettingCard
+              title={t('matchStatsDetails')}
+              desc={t('matchStatsDetailsDesc')}
+              checked={state.matchStatsDetails}
+              onChange={toggle('matchStatsDetails')}
+            />
+          </div>
+        </SubPage>
+      );
+      break;
+    case 'history':
+      content = (
+        <SubPage title={t('sectionHistory')} onBack={() => setPage('home')} t={t}>
+          {featureCard('hideCancelled')}
+        </SubPage>
+      );
+      break;
+    case 'server':
+      content = (
+        <SubPage title={t('sectionServer')} onBack={() => setPage('home')} t={t}>
+          {SECTION_FEATURES.server.map(featureCard)}
+        </SubPage>
+      );
+      break;
+    default:
+      content = (
+        <div className="flex flex-col gap-2 p-3">
+          <div className="grid grid-cols-2 gap-2">
+            <Tile
+              icon={Users}
+              title={t('sectionMatchmaking')}
+              sub={state.autoReady ? t('tileAutoReadyOn', { n: delay }) : countOn(SECTION_FEATURES.matchmaking)}
+              onOpen={() => setPage('matchmaking')}
+            />
+            <Tile
+              icon={BarChart3}
+              title={t('tileMatchStats')}
+              sub={onOff(state.matchStats)}
+              onOpen={() => setPage('stats')}
+            />
+            <Tile
+              icon={Server}
+              title={t('tileServer')}
+              sub={countOn(SECTION_FEATURES.server)}
+              onOpen={() => setPage('server')}
+            />
+            <Tile
+              icon={History}
+              title={t('sectionHistory')}
+              sub={onOff(state.hideCancelled)}
+              onOpen={() => setPage('history')}
+            />
+          </div>
+          {RELEASE && <WhatsNew t={t} lang={lang} />}
+        </div>
+      );
+  }
 
   return (
     <>
-      <header className="flex items-center gap-2.5 px-3.5 py-2.5">
-        <img className="size-8.5 shrink-0 rounded-[9px] shadow-[0_4px_14px_rgb(245_165_36/0.35)]" src="/icon/48.png" alt="" />
-        <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight">
-            DeafCS Tools
-            <Badge variant="outline" className="px-1.5 py-0 text-[10px] text-muted-foreground tabular-nums">
-              v{VERSION}
-            </Badge>
-          </h1>
-          <p className="truncate text-[11.5px] text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="Language"
-            className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-transparent transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted"
-          >
-            <CurrentFlag className="h-4 w-5.5" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-auto min-w-40">
-            <DropdownMenuRadioGroup value={lang} onValueChange={(value) => set({ lang: value as Lang })}>
-              {LANGUAGES.map(({ code, name, flag: Flag }) => (
-                <DropdownMenuRadioItem key={code} value={code} className="gap-2.5 py-1.5 data-checked:bg-accent">
-                  <Flag />
-                  {name}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
-
-      <Separator />
-
-      {manual && (
-        <a href={STORE.url} target="_blank" rel="noreferrer" className="mx-3.5 mt-2.5 block">
-          <Alert className="border-primary/45 bg-primary/10 px-3 py-2 transition-colors hover:bg-primary/20">
-            <Download className="text-primary" />
-            <AlertDescription className="flex items-center justify-between gap-2 text-xs text-foreground">
-              {updateAvailable
-                ? t('storeUpdate', { version: state.updateLatest, store: STORE.name })
-                : t('storeNow', { store: STORE.name })}
-              <b className="shrink-0 text-primary">{t('storeInstall')}</b>
-            </AlertDescription>
-          </Alert>
-        </a>
-      )}
-
-      <main className="px-3.5 pb-3.5">
-        {SECTIONS.map(({ title, features }) => (
-          <section key={title} className="mt-2.5">
-            <h2 className="mb-1.5 ml-0.5 text-[10.5px] font-bold tracking-widest text-muted-foreground/70 uppercase">
-              {t(title)}
-            </h2>
-            <div className="flex flex-col gap-1.5">
-              {features.map(({ key, icon }) => (
-                <Feature
-                  key={key}
-                  id={key}
-                  icon={icon}
-                  title={t(key)}
-                  desc={t(`${key}Desc` as StringKey)}
-                  checked={state[key]}
-                  onChange={(checked) => set({ [key]: checked })}
-                >
-                  {key === 'autoReady' && state.autoReady && (
-                    <div className="mx-3 border-t border-dashed border-input pt-2 pb-3">
-                      <div className="mb-2.5 flex items-baseline justify-between text-xs">
-                        <span id="autoReadyDelayLabel" className="text-muted-foreground">
-                          {t('delay')}
-                        </span>
-                        <span className="font-bold text-primary tabular-nums">
-                          {t('delayValue', { n: delay })}
-                        </span>
-                      </div>
-                      <Slider
-                        aria-labelledby="autoReadyDelayLabel"
-                        min={DELAY_MIN}
-                        max={DELAY_MAX}
-                        step={1}
-                        value={[delay]}
-                        onValueChange={(value) => set({ autoReadyDelaySec: Array.isArray(value) ? value[0] : value })}
-                      />
-                    </div>
-                  )}
-                  {key === 'matchStats' && state.matchStats && (
-                    <label
-                      htmlFor="matchStatsDetails"
-                      className="mx-3 flex cursor-pointer items-center gap-3 border-t border-dashed border-input pt-2 pb-2.5"
-                    >
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-xs font-semibold">{t('matchStatsDetails')}</span>
-                        <span className="text-[11px] leading-snug text-muted-foreground">
-                          {t('matchStatsDetailsDesc')}
-                        </span>
-                      </span>
-                      <Switch
-                        id="matchStatsDetails"
-                        size="sm"
-                        checked={state.matchStatsDetails}
-                        onCheckedChange={(checked) => set({ matchStatsDetails: checked })}
-                      />
-                    </label>
-                  )}
-                </Feature>
-              ))}
-            </div>
-          </section>
-        ))}
-      </main>
+      <Header state={state} lang={lang} t={t} set={set} />
+      {manual && <StoreBanner t={t} latest={state.updateLatest} />}
+      {/* Off: everything keeps its state and can still be changed, dimmed. */}
+      <main className={cn('transition-opacity', !state.enabled && 'opacity-45')}>{content}</main>
     </>
   );
 }
 
-function Feature(props: {
-  id: string;
-  icon: LucideIcon;
-  title: string;
-  desc: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children?: ReactNode;
-}) {
-  const { id, icon: Icon, title, desc, checked, onChange, children } = props;
+function Header(props: { state: Settings; lang: Lang; t: T; set: (v: Partial<Settings>) => void }) {
+  const { state, lang, t, set } = props;
+  const CurrentFlag = LANGUAGES.find((language) => language.code === lang)!.flag;
   return (
-    <Card
-      className={cn(
-        'gap-0 rounded-xl py-0 ring-border transition-colors hover:bg-accent hover:ring-input',
-        checked && 'ring-primary/30 hover:ring-primary/40',
-      )}
+    <header className="flex items-center gap-2 border-b px-3 py-2.5">
+      <img className="size-8 shrink-0 rounded-lg" src="/icon/48.png" alt="" />
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <h1 className="truncate text-base font-semibold">DeafCS Tools</h1>
+        <Badge variant="outline" className="tabular-nums">
+          v{VERSION}
+        </Badge>
+      </div>
+      <Button
+        variant={state.enabled ? 'default' : 'outline'}
+        size="icon-sm"
+        aria-pressed={state.enabled}
+        aria-label={t(state.enabled ? 'powerOff' : 'powerOn')}
+        title={t(state.enabled ? 'powerOff' : 'powerOn')}
+        onClick={() => set({ enabled: !state.enabled })}
+      >
+        <Power />
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label="Language" render={<Button variant="outline" size="icon-sm" />}>
+          <CurrentFlag className="h-3.5 w-5" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-40">
+          <DropdownMenuRadioGroup value={lang} onValueChange={(value) => set({ lang: value as Lang })}>
+            {LANGUAGES.map(({ code, name, flag: Flag }) => (
+              <DropdownMenuRadioItem key={code} value={code} className="gap-2.5">
+                <Flag />
+                {name}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {/* Not "Site": that is the section of deafcs.net features. */}
+      <Button
+        variant="outline"
+        size="icon-sm"
+        nativeButton={false}
+        render={<a href={SITE_URL} target="_blank" rel="noreferrer" />}
+        aria-label="csdeaf.com"
+        title="csdeaf.com"
+      >
+        <Globe />
+      </Button>
+    </header>
+  );
+}
+
+// Manual installs: the store keeps a store install up to date, so point there.
+function StoreBanner({ t, latest }: { t: T; latest: string }) {
+  return (
+    <div className="px-3 pt-3">
+      <Alert>
+        <Download />
+        <AlertDescription>
+          {isNewer(latest, VERSION) ? t('storeUpdate', { version: latest, store: STORE.name }) : t('storeNow', { store: STORE.name })}
+        </AlertDescription>
+        <AlertAction>
+          <Button size="xs" nativeButton={false} render={<a href={STORE.url} target="_blank" rel="noreferrer" />}>
+            {t('storeInstall')}
+          </Button>
+        </AlertAction>
+      </Alert>
+    </div>
+  );
+}
+
+// A section on the home page: opens its page; `aside` (a switch) works without opening it.
+function Tile(props: { icon: LucideIcon; title: string; sub: string; onOpen: () => void; aside?: ReactNode }) {
+  const { icon: Icon, title, sub, onOpen, aside } = props;
+  return (
+    <Item
+      variant="outline"
+      size="sm"
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+      className="cursor-pointer flex-nowrap hover:bg-muted/50"
     >
-      <label htmlFor={id} className="flex cursor-pointer items-center gap-3 px-3 py-1.75">
-        <span
-          className={cn(
-            'grid size-8 shrink-0 place-items-center rounded-[9px] border bg-background text-muted-foreground/70 transition-colors',
-            checked && 'border-primary/30 bg-primary/10 text-primary',
-          )}
-        >
-          <Icon className="size-4.5" strokeWidth={2.2} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[13px] font-semibold">{title}</span>
-          <span className="text-[11.5px] leading-snug text-muted-foreground">{desc}</span>
-        </span>
-        <Switch id={id} checked={checked} onCheckedChange={onChange} />
-      </label>
+      <ItemMedia variant="icon">
+        <Icon />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ItemTitle className="w-full">
+          <span className="truncate">{title}</span>
+        </ItemTitle>
+        <ItemDescription className="truncate">{sub}</ItemDescription>
+      </ItemContent>
+      <ItemActions onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        {aside ?? <ChevronRight className="size-4 text-muted-foreground" />}
+      </ItemActions>
+    </Item>
+  );
+}
+
+// A section's page: Back, the title and, for a single feature, its switch.
+function SubPage(props: {
+  title: string;
+  onBack: () => void;
+  t: T;
+  checked?: boolean;
+  onChange?: (checked: boolean) => void;
+  children: ReactNode;
+}) {
+  const { title, onBack, t, checked, onChange, children } = props;
+  return (
+    <div className="flex flex-col gap-3 p-3">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" onClick={onBack}>
+          <ChevronLeft />
+          {t('back')}
+        </Button>
+        <h2 className="min-w-0 flex-1 truncate font-medium">{title}</h2>
+        {onChange && <Switch checked={!!checked} onCheckedChange={onChange} aria-label={title} />}
+      </div>
       {children}
+    </div>
+  );
+}
+
+// One setting: name and what it does, its switch on the right; the whole row toggles it.
+function SettingCard(props: { title: string; desc: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  const { title, desc, checked, onChange } = props;
+  return (
+    <Item variant="outline" render={<Label />} className="cursor-pointer hover:bg-muted/50">
+      <ItemContent>
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription>{desc}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Switch checked={checked} onCheckedChange={onChange} />
+      </ItemActions>
+    </Item>
+  );
+}
+
+// The newest release's highlights, with a link to the full changelog on csdeaf.com.
+function WhatsNew({ t, lang }: { t: T; lang: Lang }) {
+  const release = RELEASE!;
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>{release.title[lang]}</CardTitle>
+        <CardAction>
+          <Badge variant="secondary" className="tabular-nums">
+            {release.version}
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <ul className="flex list-disc flex-col gap-1 pl-4 text-muted-foreground">
+          {release.items[lang].map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </CardContent>
+      <CardFooter>
+        <Button
+          variant="link"
+          size="sm"
+          className="px-0"
+          nativeButton={false}
+          render={<a href={CHANGELOG_URL} target="_blank" rel="noreferrer" />}
+        >
+          {t('allUpdates')}
+          <ExternalLink />
+        </Button>
+      </CardFooter>
     </Card>
   );
 }

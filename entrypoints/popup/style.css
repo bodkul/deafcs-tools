@@ -7,28 +7,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui theme. The popup is always dark; amber matches the READY button on deafcs.net. */
+/* shadcn/ui's standard theme, zinc (components.json "baseColor"), dark: the popup is always dark. */
 :root {
   color-scheme: dark;
-  --radius: 0.75rem;
-  --background: #0a0c11;
-  --foreground: #eef1f6;
-  --card: #12151c;
-  --card-foreground: #eef1f6;
-  --popover: #12151c;
-  --popover-foreground: #eef1f6;
-  --primary: #f5a524;
-  --primary-foreground: #1a1204;
-  --secondary: #1a1f29;
-  --secondary-foreground: #eef1f6;
-  --muted: #1a1f29;
-  --muted-foreground: #8a93a6;
-  --accent: #171b24;
-  --accent-foreground: #eef1f6;
-  --destructive: #ef4444;
-  --border: #1f2430;
-  --input: #2a3140;
-  --ring: #f5a524;
+  --radius: 0.625rem;
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.92 0.004 286.32);
+  --primary-foreground: oklch(0.21 0.006 285.885);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
 }
 
 @theme inline {
@@ -61,9 +61,14 @@
     @apply border-border outline-ring/50;
   }
 
+  /* 14px instead of 16px: shadcn's sizes are in rem, so every component gets as compact as the popup
+     needs. Its width is in px, unaffected. */
+  html {
+    font-size: 14px;
+  }
+
   body {
-    @apply w-97.5 bg-background text-foreground antialiased select-none;
+    @apply w-[440px] min-h-[400px] bg-background text-foreground antialiased select-none;
     font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-    background-image: radial-gradient(120% 60% at 0% 0%, rgb(245 165 36 / 0.08), transparent 60%);
   }
 }

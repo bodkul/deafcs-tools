@@ -212,18 +212,19 @@ export function createCommon(ctx: ContentScriptContext) {
     return observer;
   }
 
-  // Turns a feature on and off with its boolean setting `key`: while on, check() runs right away
+  // Turns a feature on and off with its boolean setting `key` (and the power button, `enabled`): while on, check() runs right away
   // and then on DOM changes (observe/immediate are passed to observeDom). onDisable undoes what
   // the feature left on the page. Returns isOn(), for async work that must stop if the feature
   // was turned off in the meantime.
   function feature(key: SettingKeyOf<boolean>, name: string, { check, observe, immediate = false, onDisable }: FeatureOptions) {
     let observer: MutationObserver | null = null;
     onSettings((settings) => {
-      if (settings[key] && !observer) {
+      const on = settings.enabled && settings[key];
+      if (on && !observer) {
         observer = observeDom(check, observe, { immediate });
         runCheck(check);
         log(`${name}: enabled`);
-      } else if (!settings[key] && observer) {
+      } else if (!on && observer) {
         observer.disconnect();
         observer = null;
         onDisable?.();

@@ -9,6 +9,7 @@ export const error = console.error.bind(console, LOG_PREFIX);
 
 export const DEFAULTS = {
   lang: 'auto' as string,
+  enabled: true, // the popup's power button: off stops every feature and keeps their own switches
   autoReady: true,
   autoReadyDelaySec: 5,
   copyServerIp: true,

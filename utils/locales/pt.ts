@@ -2,9 +2,20 @@ import type { RomanceMessages } from '../i18n';
 
 // Portuguese (Brazil): every English key; plurals as _one / _many / _other.
 export const pt: RomanceMessages = {
-  subtitle: 'Assistente para o deafcs.net',
-  sectionMatch: 'Partida',
-  sectionSite: 'Site',
+  powerOff: 'Desativar DeafCS Tools',
+  powerOn: 'Ativar DeafCS Tools',
+  stateOn: 'Ativado',
+  stateOff: 'Desativado',
+  stateCount: '{{on}} de {{total}} ativadas',
+  sectionServer: 'Servidor da partida',
+  sectionMatchmaking: 'Matchmaking',
+  sectionHistory: 'Histórico de partidas',
+  // Home page tiles: short, so they fit half the popup's width.
+  tileAutoReadyOn: 'Auto aceitar · {{n}} s',
+  tileMatchStats: 'Estatísticas',
+  tileServer: 'Servidor',
+  back: 'Voltar',
+  allUpdates: 'Todas as novidades no csdeaf.com',
   autoReady: 'Aceitar partida',
   autoReadyDesc: 'Clica em READY quando a partida é encontrada',
   delay: 'Atraso antes de aceitar',
@@ -18,7 +29,7 @@ export const pt: RomanceMessages = {
   matchStats: 'Estatísticas de jogadores e mapas',
   matchStatsDesc: 'K/D, ADR e taxa de vitória durante a partida',
   hideCancelled: 'Ocultar partidas canceladas',
-  hideCancelledDesc: 'Remove-as do histórico do jogador',
+  hideCancelledDesc: 'Partidas canceladas não aparecem no histórico da página do jogador',
   statsNoMatches: 'Ainda sem partidas de {{queue}}',
   statsMatches_one: '{{count}} partida',
   statsMatches_many: '{{count}} partidas',
