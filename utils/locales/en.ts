@@ -28,6 +28,8 @@ export const en = {
   matchStatsDesc: 'K/D, ADR, win rate during the match',
   hideCancelled: 'Hide Cancelled Matches',
   hideCancelledDesc: "Cancelled matches don't show in the match history on player pages",
+  bo1Header: 'Bo1 Map in the Header',
+  bo1HeaderDesc: 'In a Bo1 match, the map goes behind the header instead of a card of its own',
   statsNoMatches: 'No {{queue}} matches yet',
   statsMatches_one: '{{count}} match',
   statsMatches_other: '{{count}} matches',

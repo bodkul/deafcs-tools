@@ -30,6 +30,8 @@ export const ru: SlavicMessages = {
   matchStatsDesc: 'K/D, ADR и винрейт во время матча',
   hideCancelled: 'Скрыть отменённые матчи',
   hideCancelledDesc: 'Отменённые матчи не показываются в истории матчей на странице игрока',
+  bo1Header: 'Карта Bo1 в шапке',
+  bo1HeaderDesc: 'В матче Bo1 карта на фоне шапки вместо отдельной карточки',
   statsNoMatches: 'Нет матчей {{queue}}',
   statsMatches_one: '{{count}} матч',
   statsMatches_few: '{{count}} матча',

@@ -30,6 +30,8 @@ export const es: RomanceMessages = {
   matchStatsDesc: 'K/D, ADR y % de victorias durante la partida',
   hideCancelled: 'Ocultar partidas canceladas',
   hideCancelledDesc: 'Las partidas canceladas no aparecen en el historial de la página del jugador',
+  bo1Header: 'Mapa Bo1 en la cabecera',
+  bo1HeaderDesc: 'En una partida Bo1, el mapa va de fondo en la cabecera en vez de en una tarjeta aparte',
   statsNoMatches: 'Aún no hay partidas de {{queue}}',
   statsMatches_one: '{{count}} partida',
   statsMatches_many: '{{count}} partidas',

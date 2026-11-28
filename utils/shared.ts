@@ -16,6 +16,7 @@ export const DEFAULTS = {
   autoJoinServer: false,
   queueDots: true,
   hideCancelled: true,
+  bo1Header: true,
   matchStats: true,
   matchStatsDetails: false, // matches, ELO, maps and roles under the four numbers on the pick cards, not only on hover
   updateLatest: '',

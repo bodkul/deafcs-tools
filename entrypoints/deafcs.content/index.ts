@@ -3,6 +3,7 @@
 import { error, log } from '@/utils/shared';
 import { autoJoin } from './auto-join';
 import { autoReady } from './auto-ready';
+import { bo1Header } from './bo1-header';
 import { createCommon } from './common';
 import { copyServerIp } from './copy-server-ip';
 import { hideCancelled } from './hide-cancelled';
@@ -30,5 +31,6 @@ export default defineContentScript({
     queueDots(common);
     hideCancelled(common);
     matchStats(common);
+    bo1Header(common);
   },
 });
