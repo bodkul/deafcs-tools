@@ -1,0 +1,6 @@
+• New popup: Matchmaking, Stats, Match server and Match history sections, what's new, and a power button that turns the whole extension off and on.
+• Ukrainian, Spanish and Portuguese, in the popup and on deafcs.net.
+• Player & Map Stats stay on the scoreboard after the match, as one row of colored numbers.
+• Hover a player for matches, ELO change, K/D on every map of the pool and role scores.
+• Maps over the last 100 matches, roles over all matches.
+• Fixed: Hide Cancelled Matches on the Ukrainian site.
