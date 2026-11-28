@@ -7,7 +7,7 @@ export const en = {
   stateCount: '{{on}} of {{total}} on',
   sectionServer: 'Match server',
   sectionMatchmaking: 'Matchmaking',
-  sectionHistory: 'Match history',
+  sectionInterface: 'Interface',
   // Home page tiles: short, so they fit half the popup's width.
   tileAutoReadyOn: 'Auto-Ready · {{n}} sec',
   tileMatchStats: 'Stats',

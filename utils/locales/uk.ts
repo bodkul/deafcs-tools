@@ -9,7 +9,7 @@ export const uk: SlavicMessages = {
   stateCount: 'Увімкнено {{on}} з {{total}}',
   sectionServer: 'Сервер матчу',
   sectionMatchmaking: 'Матчмейкінг',
-  sectionHistory: 'Історія матчів',
+  sectionInterface: 'Інтерфейс',
   // Home page tiles: short, so they fit half the popup's width.
   tileAutoReadyOn: 'Автоприйняття · {{n}} с',
   tileMatchStats: 'Статистика',

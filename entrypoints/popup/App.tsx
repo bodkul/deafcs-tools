@@ -6,7 +6,7 @@ import {
   Download,
   ExternalLink,
   Globe,
-  History,
+  PanelsTopLeft,
   Power,
   Server,
   Users,
@@ -47,13 +47,15 @@ import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 // The popup: a home page (quick switches, the sections, what's new) and one page per section,
 // opened from its tile and left with Back.
 type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled';
-type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'history';
+type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'interface';
 
 // Sections by what they are for, in the order a match goes: matchmaking (queue, accept), the
-// match (stats, server), then the match history.
+// match (stats, server); then the interface: what changes how the site looks, not what it does
+// for you (cancelled matches out of the history).
 const SECTION_FEATURES = {
   matchmaking: ['autoReady', 'queueDots'],
   server: ['copyServerIp', 'autoJoinServer'],
+  interface: ['hideCancelled'],
 } as const satisfies Record<string, SwitchKey[]>;
 
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;
@@ -175,10 +177,10 @@ export default function App() {
         </SubPage>
       );
       break;
-    case 'history':
+    case 'interface':
       content = (
-        <SubPage title={t('sectionHistory')} onBack={() => setPage('home')} t={t}>
-          {featureCard('hideCancelled')}
+        <SubPage title={t('sectionInterface')} onBack={() => setPage('home')} t={t}>
+          {SECTION_FEATURES.interface.map(featureCard)}
         </SubPage>
       );
       break;
@@ -212,10 +214,10 @@ export default function App() {
               onOpen={() => setPage('server')}
             />
             <Tile
-              icon={History}
-              title={t('sectionHistory')}
-              sub={onOff(state.hideCancelled)}
-              onOpen={() => setPage('history')}
+              icon={PanelsTopLeft}
+              title={t('sectionInterface')}
+              sub={countOn(SECTION_FEATURES.interface)}
+              onOpen={() => setPage('interface')}
             />
           </div>
           {RELEASE && <WhatsNew t={t} lang={lang} />}

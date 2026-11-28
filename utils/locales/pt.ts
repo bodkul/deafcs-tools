@@ -9,7 +9,7 @@ export const pt: RomanceMessages = {
   stateCount: '{{on}} de {{total}} ativadas',
   sectionServer: 'Servidor da partida',
   sectionMatchmaking: 'Matchmaking',
-  sectionHistory: 'Histórico de partidas',
+  sectionInterface: 'Interface',
   // Home page tiles: short, so they fit half the popup's width.
   tileAutoReadyOn: 'Auto aceitar · {{n}} s',
   tileMatchStats: 'Estatísticas',
