@@ -1,6 +1,6 @@
 // Answers GET /api/deafcs/stats with made-up forms, the same for a player on every load (seeded
 // by the Steam ID and the queue). Other requests go through.
-// The deafcs.net veto pool, and de_train: a map out of the pool, from older matches.
+// The deafcs.net veto pool, and de_train: a map out of the pool, from older matches (the cards leave it out).
 const MAPS = ['de_ancient', 'de_anubis', 'de_inferno', 'de_mirage', 'de_nuke', 'de_dust2', 'de_cbble', 'de_cache', 'de_train'];
 const ROLES = ['sniper', 'entry', 'clutcher', 'support', 'anchor'];
 

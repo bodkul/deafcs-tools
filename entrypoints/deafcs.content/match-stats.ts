@@ -119,37 +119,38 @@ const CSS = `
     text-transform: uppercase;
     opacity: 0.8;
   }
-  /* The maps, four to a row (the pool of eight on two): short name, matches, K/D, each in its own
-     column so they line up from row to row. Where four don't fit with the matches (a narrow
-     card), the matches go: they are in the title. */
+  /* The details' width decides the role labels below (a container query can't
+     style the container itself, so the container is the details, not the roles grid). */
+  [${MARK}] .details { container-type: inline-size; }
+  /* The maps, four to a row (the pool of eight on two), each a tile of its own like the role
+     cells: short name and matches on top, K/D under them. A map's numbers stay together and
+     apart from the next map's (on one line, "ANC 19 0.70 ANU 20 0.55" read as a jumble), and a
+     tile needs ~40px, so four fit on every card. */
   [${MARK}] .maps {
-    container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px 8px;
-    padding: 0 2px;
-    font-size: 11px;
+    gap: 3px;
   }
   [${MARK}] .maps > span {
     display: grid;
-    grid-template-columns: 27px 1fr auto; /* the widest short name, bold capitals: "OVP" */
+    grid-template-columns: auto auto;
+    justify-content: center;
     align-items: baseline;
     column-gap: 3px;
+    padding: 2px 0 3px;
+    border-radius: 4px;
+    background: hsl(var(--foreground) / 0.05);
   }
-  @container (max-width: 270px) {
-    [${MARK}] .maps > span { grid-template-columns: 27px 1fr; }
-    [${MARK}] .maps .c { display: none; }
-  }
-  [${MARK}] .maps .n { color: hsl(var(--foreground)); font-weight: 700; letter-spacing: 0.03em; }
-  [${MARK}] .maps .c { opacity: 0.7; }
-  [${MARK}] .maps b { text-align: right; }
+  [${MARK}] .maps .n { color: hsl(var(--foreground)); font-size: 9.5px; font-weight: 700; letter-spacing: 0.03em; }
+  [${MARK}] .maps .c { font-size: 9.5px; opacity: 0.6; }
+  [${MARK}] .maps b { grid-column: 1 / -1; font-size: 12px; text-align: center; }
   [${MARK}] .maps .none { opacity: 0.45; }
   [${MARK}] .maps .none b { font-weight: 500; }
   /* Role scores, one cell each in the role's color; the player's roles (50 and up) stand out.
      Short names where the cells are narrow (the scoreboard). */
   [${MARK}] .roles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
     gap: 3px;
   }
   [${MARK}] .role {
@@ -167,6 +168,12 @@ const CSS = `
   [${MARK}] .role b { color: inherit; font-size: 12px; }
   [${MARK}] .role .short, [${MARK}="row"] .role .full { display: none; }
   [${MARK}="row"] .role .short { display: inline; }
+  /* Full names ("CLUTCHER") need ~50px a cell: short ones below that (a free player's card), all
+     five on one row. The hover card (282px inside) and the team panels keep the full names. */
+  @container (max-width: 262px) {
+    [${MARK}] .role .full { display: none; }
+    [${MARK}] .role .short { display: inline; }
+  }
   /* Scoreboard name cell (220px, 110px on phones): one thin line under the player, so the row
      barely grows, and the details only on hover. Past the report button's spacer (20px + 4px gap)
      so it starts at the avatar; the top margin clears the career level badge, which hangs 6px
@@ -443,7 +450,7 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     popFor = block;
     pop.replaceChildren(source.cloneNode(true));
     const r = strip.getBoundingClientRect();
-    const width = Math.max(r.width, 300); // room for four maps to a row with their matches
+    const width = Math.max(r.width, 300); // room for the role names in full
     pop.style.width = `${width}px`;
     pop.style.left = `${Math.max(4, Math.min(r.left, innerWidth - width - 4))}px`;
     const height = pop.offsetHeight;
@@ -537,18 +544,15 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     );
   }
 
-  // The pool's maps (none played: no record), then any other map the player played, most played
-  // first.
+  // The pool's maps only (none played: no record). Maps out of the pool (old ones, workshop maps
+  // with a number for a name) are left out: they can't come up in the veto.
   function playerMaps(form: PlayerForm): { map: string; record?: MapRecord }[] {
     const byMap = new Map(form.maps.map((m) => [m.map, m]));
-    return [
-      ...MAP_POOL.map((map) => ({ map, record: byMap.get(map) })),
-      ...form.maps.filter((m) => !MAP_POOL.includes(m.map) && m.matches > 0).map((m) => ({ map: m.map, record: m })),
-    ];
+    return MAP_POOL.map((map) => ({ map, record: byMap.get(map) }));
   }
 
-  // Every map of the pool and the others played: short name, matches and K/D there (the win rate
-  // from an older API without the sums), 0.00 where none were played; the full line in the title.
+  // Every map of the pool: short name, matches and K/D there (the win rate from an older API
+  // without the sums), 0.00 where none were played; the full line in the title.
   function mapsGrid(form: PlayerForm) {
     return [
       h(
