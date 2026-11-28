@@ -27,6 +27,9 @@ when the deafcs.net page copies it, and doesn't send it anywhere.
 The extension works only on deafcs.net pages. It doesn't read other sites, your browsing history, your deafcs.net
 account, cookies or passwords.
 
+Streams on Watch asks deafcs.net's own public list of live Twitch streams (`https://api.deafcs.net/twitch/live`, the
+one its Watch page uses) once a minute, to show their number in the menu. It sends nothing about you.
+
 ## Data sent to our server
 
 **Player & Map Stats** (on by default). On a deafcs.net match page, from the captain pick on, the extension sends
@@ -88,6 +91,10 @@ DeafCS Tools — расширение браузера для игроков [de
 
 Расширение работает только на страницах deafcs.net. Оно не читает другие сайты, историю браузера, ваш аккаунт
 deafcs.net, cookies и пароли.
+
+«Стримы на Watch» раз в минуту запрашивает у самого deafcs.net его публичный список стримов на Twitch
+(`https://api.deafcs.net/twitch/live`, тот же, что у его страницы Watch), чтобы показать их число в меню. Ничего о вас
+не отправляется.
 
 ## Что отправляется на наш сервер
 

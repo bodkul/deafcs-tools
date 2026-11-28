@@ -9,6 +9,7 @@ import { copyServerIp } from './copy-server-ip';
 import { hideCancelled } from './hide-cancelled';
 import { matchStats } from './match-stats';
 import { queueDots } from './queue-dots';
+import { watchStreams } from './watch-streams';
 
 export default defineContentScript({
   matches: ['https://*.deafcs.net/*'],
@@ -32,5 +33,6 @@ export default defineContentScript({
     hideCancelled(common);
     matchStats(common);
     bo1Header(common);
+    watchStreams(common);
   },
 });

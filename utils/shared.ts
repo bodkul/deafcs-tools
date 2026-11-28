@@ -15,6 +15,7 @@ export const DEFAULTS = {
   copyServerIp: true,
   autoJoinServer: false,
   queueDots: true,
+  watchStreams: true,
   hideCancelled: true,
   bo1Header: true,
   matchStats: true,
