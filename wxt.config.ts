@@ -39,7 +39,7 @@ export default defineConfig({
   }),
   zip: {
     // Local saved deafcs.net pages may contain real player data: never ship them in the sources zip.
-    // Store listing texts and screenshots aren't needed to build the add-on.
-    excludeSources: ['fixtures/**', 'store/**'],
+    // Store listing texts and screenshots, and the demo page (pnpm demo), aren't needed to build the add-on.
+    excludeSources: ['fixtures/**', 'store/**', 'demo/**'],
   },
 });

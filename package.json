@@ -14,6 +14,7 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
+    "demo": "vite --config demo/vite.config.ts",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "shadcn": "^4.23.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "vite": "8.3.8",
     "web-ext": "^10.5.0",
     "wxt": "^0.21.3"
   }
