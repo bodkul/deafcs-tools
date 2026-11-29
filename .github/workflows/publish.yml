@@ -1,0 +1,44 @@
+# Turns a release's pre-release into the latest release, once the Chrome Web Store and AMO have
+# approved that version. Release (release.yml) publishes every tag as a pre-release, which GitHub's
+# releases/latest skips, so csdeaf.com/tools (it reads releases/latest, cached 1 hour) and the
+# README's manual-install link only show the version after this runs.
+#
+# Run by hand: Actions -> Publish release -> Run workflow. With the tag left empty it publishes the
+# newest pre-release.
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (v1.2.3); empty = the newest pre-release
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release list --limit 50 --json tagName,isPrerelease,createdAt \
+              --jq '[.[] | select(.isPrerelease)] | sort_by(.createdAt) | last | .tagName // empty')"
+            if [ -z "$TAG" ]; then
+              echo "::error::No pre-release to publish"
+              exit 1
+            fi
+          fi
+          if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" != true ]; then
+            echo "::error::$TAG isn't a pre-release (already published?)"
+            exit 1
+          fi
+          gh release edit "$TAG" --prerelease=false --latest
+          echo "Published $TAG as the latest release" >> "$GITHUB_STEP_SUMMARY"

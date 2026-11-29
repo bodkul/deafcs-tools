@@ -1,5 +1,7 @@
 # On a v* tag: builds the Chrome and Firefox zips (plus the Firefox sources zip for AMO review)
-# with WXT and publishes them as a GitHub Release, then sends them to the stores (submit.yml).
+# with WXT and publishes them as a GitHub pre-release, then sends them to the stores (submit.yml).
+# A pre-release isn't "latest", so csdeaf.com/tools keeps showing the previous version while the
+# stores review this one; once they approve it, run Publish release (publish.yml) to make it latest.
 # The tag must match "version" in package.json (v1.2.3 <-> 1.2.3), and the root manifest.json must
 # have the same version, otherwise the run fails.
 name: Release
@@ -64,6 +66,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" ".output/deafcs-tools-$VERSION-chrome.zip" \
             --title "$GITHUB_REF_NAME" \
+            --prerelease \
             --notes "Installation: https://csdeaf.com/tools"
           gh release upload "$GITHUB_REF_NAME" \
             ".output/deafcs-tools-$VERSION-firefox.zip" \
