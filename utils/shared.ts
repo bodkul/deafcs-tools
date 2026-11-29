@@ -16,6 +16,7 @@ export const DEFAULTS = {
   autoJoinServer: false,
   queueDots: true,
   watchStreams: true,
+  queueBadges: true,
   hideCancelled: true,
   bo1Header: true,
   matchStats: true,

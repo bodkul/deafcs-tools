@@ -46,6 +46,7 @@ DeafCS Tools makes playing on deafcs.net easier. Every feature can be turned on 
 
 **Site**
 • Queue Dots: on the Play page, the seat dots of each game mode light up for the players in queue.
+• Queues in the Menu: badges on Play in the site menu, one per game mode in its color, with how many players are in queue, on every page.
 • Hide Cancelled Matches: removes cancelled matches from the match history on player pages.
 
 Available in English, Russian, Ukrainian, Spanish and Portuguese.
@@ -111,7 +112,9 @@ Network requests:
 
 copy-hook.js (entrypoints/copy-hook.ts) is injected into the deafcs.net page's main world. deafcs.net hides the match server address; Copy Server IP clicks the site's own "Copy connect command" button and needs the copied text. The hook wraps Clipboard.prototype.writeText and document.execCommand("copy") on deafcs.net only, and only between the extension's capture-start and capture-end events, so it captures that one copy; all other copies pass through unchanged.
 
+queue-hook.js (entrypoints/queue-hook.ts) is injected into the deafcs.net page's main world too, for Queues in the Menu. While that feature is on, it reads the queue sizes the site already keeps in its own Pinia store (regionStats, filled by the site's websocket), on the store's own change notifications ($subscribe) and every 3 seconds as a fallback, and passes the per-mode totals to the content script in a "deafcs:queue-stats" event. It only reads; it patches nothing and makes no requests.
+
 The two "Unsafe assignment to innerHTML" lint warnings are in the popup bundle and come from React (react-dom): its handling of dangerouslySetInnerHTML, which the add-on never uses. The content script builds its DOM without innerHTML.
 
-Testing: most features act only during a live deafcs.net match (Match Found dialog, captain pick, map veto, server bar), which needs a deafcs.net account and other players, so no test account can show them. Queue Dots works on https://deafcs.net/play. The popup works anywhere.
+Testing: most features act only during a live deafcs.net match (Match Found dialog, captain pick, map veto, server bar), which needs a deafcs.net account and other players, so no test account can show them. Queue Dots works on https://deafcs.net/play; Queues in the Menu shows on Play in the menu of any deafcs.net page while someone is in queue. The popup works anywhere.
 ```

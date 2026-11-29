@@ -37,6 +37,7 @@ MATCH
 
 SITE
 • Queue Dots: on the Play page, the seat dots of each game mode light up for the players in queue.
+• Queues in the Menu: badges on Play in the site menu, one per game mode in its color, with how many players are in queue, on every page.
 • Hide Cancelled Matches: removes cancelled matches from the match history on player pages.
 
 Available in English, Russian, Ukrainian, Spanish and Portuguese.

@@ -8,6 +8,7 @@ import { createCommon } from './common';
 import { copyServerIp } from './copy-server-ip';
 import { hideCancelled } from './hide-cancelled';
 import { matchStats } from './match-stats';
+import { queueBadges } from './queue-badges';
 import { queueDots } from './queue-dots';
 import { watchStreams } from './watch-streams';
 
@@ -22,6 +23,12 @@ export default defineContentScript({
     } catch (e) {
       error('failed to inject copy-hook', e);
     }
+    // Reads the queue numbers from the site's store in the page's MAIN world, for Queues in the Menu.
+    try {
+      await injectScript('/queue-hook.js');
+    } catch (e) {
+      error('failed to inject queue-hook', e);
+    }
 
     const common = createCommon(ctx);
     log('common loaded');
@@ -34,5 +41,6 @@ export default defineContentScript({
     matchStats(common);
     bo1Header(common);
     watchStreams(common);
+    queueBadges(common);
   },
 });

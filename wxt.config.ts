@@ -16,10 +16,10 @@ export default defineConfig({
     // install time. Firefox does that itself, and that code isn't in the Firefox build.
     permissions: ['storage', 'clipboardWrite', ...(browser === 'firefox' ? [] : ['scripting'])],
     host_permissions: ['https://*.deafcs.net/*'],
-    // Injected into the page's MAIN world by the content script (see entrypoints/copy-hook.ts).
+    // Injected into the page's MAIN world by the content script (see entrypoints/copy-hook.ts and queue-hook.ts).
     web_accessible_resources: [
       {
-        resources: ['copy-hook.js'],
+        resources: ['copy-hook.js', 'queue-hook.js'],
         matches: ['https://*.deafcs.net/*'],
       },
     ],

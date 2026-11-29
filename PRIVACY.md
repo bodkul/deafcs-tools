@@ -30,6 +30,9 @@ account, cookies or passwords.
 Streams on Watch asks deafcs.net's own public list of live Twitch streams (`https://api.deafcs.net/twitch/live`, the
 one its Watch page uses) once a minute, to show their number in the menu. It sends nothing about you.
 
+Queues in the Menu reads the queue sizes that the deafcs.net page already has (the numbers on its game mode tiles)
+to show them in the menu. It makes no requests and sends nothing.
+
 ## Data sent to our server
 
 **Player & Map Stats** (on by default). On a deafcs.net match page, from the captain pick on, the extension sends

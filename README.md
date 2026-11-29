@@ -1,7 +1,7 @@
 # DeafCS Tools
 
 Browser extension (Chrome and Firefox) for [DeafCS](https://deafcs.net) players: Auto-Ready, Player & Map Stats, Copy Server IP, Auto Join Server,
-Queue Dots and Hide Cancelled Matches.
+Queue Dots, Queues in the Menu, Streams on Watch, Bo1 Map in the Header and Hide Cancelled Matches.
 
 ## Install
 
@@ -44,6 +44,8 @@ Layout:
 
 - `entrypoints/deafcs.content/`: the deafcs.net content script (plain TypeScript), one module per feature.
 - `entrypoints/copy-hook.ts`: patches the site's clipboard calls in the page's main world; injected by the content script.
+- `entrypoints/queue-hook.ts`: reads the queue sizes from the site's Pinia store in the page's main world, for Queues in
+  the Menu; injected by the content script.
 - `entrypoints/popup/`: settings popup (React, Tailwind CSS v4, theme in `style.css`).
 - `components/ui/`: [shadcn/ui](https://ui.shadcn.com) components on [Base UI](https://base-ui.com) (style `base-nova`); add more with `pnpm shadcn add <name>`. They import `cn()` straight from the [`cn`](https://github.com/shadcn-ui/cn) package.
 - `entrypoints/background.ts`: update check for manual installs; in Chrome, injects the content script into tabs open at install time.
