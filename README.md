@@ -25,6 +25,7 @@ pnpm build:firefox     # .output/firefox-mv2/
 pnpm zip               # .output/deafcs-tools-<version>-chrome.zip
 pnpm zip:firefox       # .output/deafcs-tools-<version>-firefox.zip + -sources.zip
 pnpm compile           # type check
+pnpm test              # unit tests (vitest, tests/)
 ```
 
 To load a build by hand: `chrome://extensions` → Developer mode → "Load unpacked" → `.output/chrome-mv3`;
@@ -56,12 +57,14 @@ Layout:
   takes a value, and plurals use `_one` / `_few` / `_many` / `_other` keys (the ones each language has, picked with
   `Intl.PluralRules`) with `count`. `public/_locales/` only translates the manifest
   description (browser.i18n follows the browser's language).
+- `tests/`: unit tests of the logic that needs no page (texts and plurals, versions, veto hints), with vitest.
 - `store/`: store listing texts and screenshots; not part of the build or the sources zip.
 
 To release: bump `version` in `package.json` and in the root `manifest.json`, write the AMO version notes in
 `store/release-notes/<version>.txt`, push to `main`, then push the tag `v<version>`. The Release workflow attaches the
 Chrome zip, the Firefox zip and the sources zip to a GitHub pre-release, and fails if the tag doesn't match the
-`package.json` version or `manifest.json` differs from it. With the repository variable `STORE_SUBMIT` = `true` it then
+`package.json` version or `manifest.json` differs from it, or if the type check or a test fails (CI, `.github/workflows/ci.yml`,
+runs them and both builds on every push to `main` and every pull request). With the repository variable `STORE_SUBMIT` = `true` it then
 runs Submit to stores (`.github/workflows/submit.yml`): the release's zips go to the Chrome Web Store and to Firefox
 Add-ons for review (secrets listed in the workflow). Submit to stores can also be run by hand for a released tag.
 While the stores review it, the version stays a pre-release, so csdeaf.com/tools and `releases/latest` keep showing the

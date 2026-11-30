@@ -96,7 +96,11 @@ function mark(el: Element, value: string | null) {
 }
 
 function restore() {
-  document.getElementById(STYLE_ID)?.remove();
+  // Runs on every DOM change of the pages the feature isn't for: nothing to undo without its style,
+  // which goes in before anything else the feature changes (see style.ts).
+  const style = document.getElementById(STYLE_ID);
+  if (!style) return;
+  style.remove();
   for (const name of [MAP_VAR, POP_TOP, POP_LEFT]) document.documentElement.style.removeProperty(name);
   for (const el of document.querySelectorAll(`[${MARK}="rewards"]`)) el.remove();
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.removeAttribute(MARK);

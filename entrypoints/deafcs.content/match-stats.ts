@@ -296,10 +296,36 @@ const MAP_POOL = ['de_ancient', 'de_anubis', 'de_inferno', 'de_mirage', 'de_nuke
 
 // "MIR" for de_mirage; other maps: their first three letters.
 const MAP_SHORT: Record<string, string> = { de_dust2: 'DUS', de_overpass: 'OVP', de_train: 'TRN', de_cbble: 'CBL' };
-const shortMap = (map: string) => MAP_SHORT[map] ?? map.replace(/^[a-z]+_/, '').slice(0, 3).toUpperCase();
+export const shortMap = (map: string) => MAP_SHORT[map] ?? map.replace(/^[a-z]+_/, '').slice(0, 3).toUpperCase();
 
 // Matches both teams need on a map before the veto suggests banning or keeping it.
 const HINT_MIN_MATCHES = 3;
+
+// A team's matches and wins on a map, added up over its players.
+interface MapScore {
+  matches: number;
+  wins: number;
+}
+
+// For each team, the map to ban (where the other team's win rate is furthest above its own) and
+// the one to keep (the reverse), among the maps both teams played enough. Nothing when fewer than
+// two maps qualify, so the decider gets no hint.
+export function vetoHints(tiles: { map: string; records: MapScore[] }[]) {
+  const rate = (r: MapScore) => r.wins / r.matches;
+  const fair = tiles.filter((tile) => tile.records.every((r) => r.matches >= HINT_MIN_MATCHES));
+  return [0, 1].map((i) => {
+    const hints = new Map<string, 'ban' | 'pick'>();
+    if (fair.length < 2) return hints;
+    const edges = fair
+      .map((tile) => ({ map: tile.map, edge: rate(tile.records[i]!) - rate(tile.records[1 - i]!) }))
+      .sort((a, b) => a.edge - b.edge);
+    const worst = edges[0]!;
+    const best = edges[edges.length - 1]!;
+    if (worst.edge < 0) hints.set(worst.map, 'ban');
+    if (best.edge > 0) hints.set(best.map, 'pick');
+    return hints;
+  });
+}
 
 interface CacheEntry {
   form: PlayerForm | null;
@@ -394,7 +420,11 @@ function teamLabels() {
 }
 
 function restore() {
-  document.getElementById(STYLE_ID)?.remove();
+  // Runs on every DOM change of the pages the feature isn't for: nothing to undo without its style,
+  // which goes in before anything else the feature changes (see style.ts).
+  const style = document.getElementById(STYLE_ID);
+  if (!style) return;
+  style.remove();
   document.documentElement.removeAttribute(DETAILS);
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
@@ -717,26 +747,6 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
           ]
         : []),
     ];
-  }
-
-  // For each team, the map to ban (where the other team's win rate is furthest above its own) and
-  // the one to keep (the reverse), among the maps both teams played enough. Nothing when fewer than
-  // two maps qualify, so the decider gets no hint.
-  function vetoHints(tiles: { map: string; records: ReturnType<typeof teamRecord>[] }[]) {
-    const rate = (r: ReturnType<typeof teamRecord>) => r.wins / r.matches;
-    const fair = tiles.filter((tile) => tile.records.every((r) => r.matches >= HINT_MIN_MATCHES));
-    return [0, 1].map((i) => {
-      const hints = new Map<string, 'ban' | 'pick'>();
-      if (fair.length < 2) return hints;
-      const edges = fair
-        .map((tile) => ({ map: tile.map, edge: rate(tile.records[i]!) - rate(tile.records[1 - i]!) }))
-        .sort((a, b) => a.edge - b.edge);
-      const worst = edges[0]!;
-      const best = edges[edges.length - 1]!;
-      if (worst.edge < 0) hints.set(worst.map, 'ban');
-      if (best.edge > 0) hints.set(best.map, 'pick');
-      return hints;
-    });
   }
 
   function renderVeto(queue: Queue, teams: string[][]) {

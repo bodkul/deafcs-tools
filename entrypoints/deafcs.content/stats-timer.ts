@@ -38,7 +38,11 @@ const CSS = `
 `;
 
 function restore() {
-  document.getElementById(STYLE_ID)?.remove();
+  // Runs on every DOM change of the pages the feature isn't for: nothing to undo without its style,
+  // which goes in before anything else the feature changes (see style.ts).
+  const style = document.getElementById(STYLE_ID);
+  if (!style) return;
+  style.remove();
   for (const el of document.querySelectorAll(`[${CHIP}]`)) el.remove();
   for (const el of document.querySelectorAll(`[${MOVED}]`)) el.removeAttribute(MOVED);
 }

@@ -49,6 +49,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Same checks as CI (ci.yml): no release with a type error or a failing test.
+      - name: Type check
+        run: pnpm compile
+
+      - name: Test
+        run: pnpm test
+
       # Chrome: deafcs-tools-<version>-chrome.zip
       # Firefox: deafcs-tools-<version>-firefox.zip and deafcs-tools-<version>-sources.zip
       - name: Build zips

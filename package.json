@@ -15,7 +15,8 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "demo": "vite --config demo/vite.config.ts",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -34,6 +35,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "8.4.0",
+    "vitest": "^5.1.2",
     "web-ext": "^10.8.0",
     "wxt": "^0.21.5"
   }
