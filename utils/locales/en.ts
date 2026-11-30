@@ -34,6 +34,8 @@ export const en = {
   hideCancelledDesc: "Cancelled matches don't show in the match history on player pages",
   bo1Header: 'Bo1 Map in the Header',
   bo1HeaderDesc: 'In a Bo1 match, the map goes behind the header instead of a card of its own',
+  statsTimer: 'Stats Timer in the Header',
+  statsTimerDesc: 'After the match, "Stats ready in" goes into the match header instead of a card of its own',
   statsNoMatches: 'No {{queue}} matches yet',
   statsMatches_one: '{{count}} match',
   statsMatches_other: '{{count}} matches',

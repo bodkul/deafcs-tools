@@ -36,6 +36,8 @@ export const ru: SlavicMessages = {
   hideCancelledDesc: 'Отменённые матчи не показываются в истории матчей на странице игрока',
   bo1Header: 'Карта Bo1 в шапке',
   bo1HeaderDesc: 'В матче Bo1 карта на фоне шапки вместо отдельной карточки',
+  statsTimer: 'Таймер статистики в шапке',
+  statsTimerDesc: 'После матча «Stats ready in» в шапке матча, а не отдельной карточкой',
   statsNoMatches: 'Нет матчей {{queue}}',
   statsMatches_one: '{{count}} матч',
   statsMatches_few: '{{count}} матча',

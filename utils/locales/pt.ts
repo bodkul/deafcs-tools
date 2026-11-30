@@ -36,6 +36,8 @@ export const pt: RomanceMessages = {
   hideCancelledDesc: 'Partidas canceladas não aparecem no histórico da página do jogador',
   bo1Header: 'Mapa Bo1 no cabeçalho',
   bo1HeaderDesc: 'Numa partida Bo1, o mapa vai para o fundo do cabeçalho em vez de um cartão próprio',
+  statsTimer: 'Timer de stats no cabeçalho',
+  statsTimerDesc: 'Depois da partida, «Stats ready in» fica no cabeçalho da partida em vez de um card próprio',
   statsNoMatches: 'Ainda sem partidas de {{queue}}',
   statsMatches_one: '{{count}} partida',
   statsMatches_many: '{{count}} partidas',

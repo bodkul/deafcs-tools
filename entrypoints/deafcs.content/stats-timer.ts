@@ -1,0 +1,86 @@
+import { log } from '@/utils/shared';
+import type { Common } from './common';
+
+// Match page (https://deafcs.net/matches/<id>), right after the match: the "Stats ready in 1:35"
+// card takes the left column by itself (Bo1 Map in the Header has moved the map card out), and
+// keeps the scoreboard narrow. The card goes; its label and time go into the header's status
+// line, after "Competitive · Best of 1 · FRANKFURT #2", and follow the site's own countdown (the
+// timer's text changes every second, which reruns check()). Bo1 Map in the Header then sees the
+// column empty and gives the scoreboard the whole width (blocks marked MOVED don't keep it).
+// Fixture: fixtures/stats-ready-in.html.
+
+const COUNTDOWN = '[data-testid="stats-countdown"]';
+const TIMER = '[role="timer"]';
+const HEADER_FACTS = '[data-testid="match-header-facts"]'; // "Competitive · Best of 1 · FRANKFURT #2"
+
+// On the card's block in the left column; bo1-header.ts skips blocks with it.
+export const MOVED = 'data-deafcs-moved';
+const CHIP = 'data-deafcs-stats-timer';
+const STYLE_ID = 'deafcs-stats-timer';
+
+// The status line's 13px muted facts, then the time in the card's amber.
+const CSS = `
+  [${MOVED}] { display: none !important; }
+  [${CHIP}] {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+    color: hsl(var(--muted-foreground));
+  }
+  [${CHIP}] > b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--tac-amber, 38 92% 50%));
+  }
+`;
+
+function ensureStyle() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = CSS;
+  (document.head || document.documentElement).appendChild(style);
+}
+
+function restore() {
+  document.getElementById(STYLE_ID)?.remove();
+  for (const el of document.querySelectorAll(`[${CHIP}]`)) el.remove();
+  for (const el of document.querySelectorAll(`[${MOVED}]`)) el.removeAttribute(MOVED);
+}
+
+export function statsTimer({ feature, isMatchPage }: Common) {
+  function check() {
+    const card = isMatchPage() ? document.querySelector(COUNTDOWN) : null;
+    const time = card?.querySelector(TIMER)?.textContent?.trim();
+    const facts = document.querySelector(HEADER_FACTS);
+    // The card's block: the left column's child that holds it.
+    const column = card?.closest('.grid.grid-cols-1');
+    const block = column ? [...column.children].find((el) => el.contains(card!)) : undefined;
+    if (!card || !time || !facts || !block) return restore();
+    ensureStyle();
+
+    for (const el of document.querySelectorAll(`[${MOVED}]`)) if (el !== block) el.removeAttribute(MOVED);
+    if (!block.hasAttribute(MOVED)) block.setAttribute(MOVED, '');
+
+    let chip = document.querySelector<HTMLElement>(`[${CHIP}]`);
+    if (chip?.previousElementSibling !== facts) {
+      chip?.remove();
+      chip = document.createElement('span');
+      chip.setAttribute(CHIP, '');
+      chip.setAttribute('role', 'timer');
+      facts.after(chip);
+    }
+    // "Stats ready in", in the site's language (the card shows it in capitals with CSS).
+    const label = (card.textContent ?? '').replace(time, '').replace(/\s+/g, ' ').trim();
+    if (chip.firstChild?.textContent !== label || chip.lastElementChild?.textContent !== time) {
+      const b = document.createElement('b');
+      b.textContent = time;
+      chip.replaceChildren(label, b);
+    }
+  }
+
+  feature('statsTimer', 'stats-timer', { check, onDisable: restore });
+  log('stats-timer loaded');
+}

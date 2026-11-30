@@ -47,6 +47,7 @@ DeafCS Tools makes playing on deafcs.net easier. Every feature can be turned on 
 **Site**
 • Queue Dots: on the Play page, the seat dots of each game mode light up for the players in queue.
 • Queues in the Menu: badges on Play in the site menu, one per game mode in its color, with how many players are in queue, on every page.
+• Stats Timer in the Header: after the match, the "Stats ready in" countdown moves into the match header, so the scoreboard gets the space.
 • Hide Cancelled Matches: removes cancelled matches from the match history on player pages.
 
 Available in English, Russian, Ukrainian, Spanish and Portuguese.

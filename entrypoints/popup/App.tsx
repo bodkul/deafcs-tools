@@ -46,17 +46,17 @@ import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
 // The popup: a home page (quick switches, the sections, what's new) and one page per section,
 // opened from its tile and left with Back.
-type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled' | 'bo1Header' | 'watchStreams' | 'queueBadges';
+type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled' | 'bo1Header' | 'watchStreams' | 'queueBadges' | 'statsTimer';
 type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'interface';
 
 // Sections by what they are for, in the order a match goes: matchmaking (queue, accept), the
 // match (stats, server); then the interface: what changes how the site looks, not what it does
-// for you (the Bo1 header, the streams badge on Watch, the queue badges on Play, cancelled matches out of
-// the history).
+// for you (the Bo1 header, the stats timer in the header, the streams badge on Watch, the queue badges on
+// Play, cancelled matches out of the history).
 const SECTION_FEATURES = {
   matchmaking: ['autoReady', 'queueDots'],
   server: ['copyServerIp', 'autoJoinServer'],
-  interface: ['bo1Header', 'watchStreams', 'queueBadges', 'hideCancelled'],
+  interface: ['bo1Header', 'statsTimer', 'watchStreams', 'queueBadges', 'hideCancelled'],
 } as const satisfies Record<string, SwitchKey[]>;
 
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;

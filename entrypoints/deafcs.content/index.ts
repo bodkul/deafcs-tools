@@ -10,6 +10,7 @@ import { hideCancelled } from './hide-cancelled';
 import { matchStats } from './match-stats';
 import { queueBadges } from './queue-badges';
 import { queueDots } from './queue-dots';
+import { statsTimer } from './stats-timer';
 import { watchStreams } from './watch-streams';
 
 export default defineContentScript({
@@ -40,6 +41,7 @@ export default defineContentScript({
     hideCancelled(common);
     matchStats(common);
     bo1Header(common);
+    statsTimer(common);
     watchStreams(common);
     queueBadges(common);
   },

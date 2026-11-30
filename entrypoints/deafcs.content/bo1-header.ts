@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { MOVED } from './stats-timer';
 
 // Best of 1 on a match page (https://deafcs.net/matches/<id>): the one map's card in the left
 // column (poster, status badge, score) says what the header already says. Its poster goes behind
@@ -151,7 +152,10 @@ export function bo1Header({ feature, isMatchPage }: Common) {
     // not by size: a hidden column has no size, and the countdown may come back into it. Empty
     // blocks hold only Vue's comment placeholders.
     const rewards = column.querySelector(`:scope > ${REWARDS}`);
-    const others = [...column.children].some((el) => el !== slot && el !== rewards && el.childElementCount > 0);
+    // Blocks another feature moved into the header (Stats Timer in the Header) don't count.
+    const others = [...column.children].some(
+      (el) => el !== slot && el !== rewards && el.childElementCount > 0 && !el.hasAttribute(MOVED),
+    );
     const actions = header?.querySelector(HEADER_ACTIONS);
     const button = others || !rewards || !actions ? null : rewardsButton(rewards, actions);
     if (!button) {

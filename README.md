@@ -1,7 +1,8 @@
 # DeafCS Tools
 
 Browser extension (Chrome and Firefox) for [DeafCS](https://deafcs.net) players: Auto-Ready, Player & Map Stats, Copy Server IP, Auto Join Server,
-Queue Dots, Queues in the Menu, Streams on Watch, Bo1 Map in the Header and Hide Cancelled Matches.
+Queue Dots, Queues in the Menu, Streams on Watch, Bo1 Map in the Header, Stats Timer in the Header and Hide Cancelled
+Matches.
 
 ## Install
 
