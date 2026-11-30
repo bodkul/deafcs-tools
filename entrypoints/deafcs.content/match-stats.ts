@@ -432,7 +432,7 @@ function restore() {
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
-export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Common) {
+export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common) {
   let details = false;
   let popFor: Element | null = null; // block the details card is shown for
   onSettings((settings) => {
@@ -444,16 +444,17 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
 
   // A click on the four numbers shows or hides the details on every player, and is remembered.
   // Capture phase: on a captain pick card the click must not pick the player.
-  document.addEventListener(
+  ctx.addEventListener(
+    document,
     'click',
     (e) => {
-      if (!(e.target instanceof Element) || !e.target.closest(`[${MARK}="player"] > .stats`) || !isAlive()) return;
+      if (!(e.target instanceof Element) || !e.target.closest(`[${MARK}="player"] > .stats`)) return;
       e.preventDefault();
       e.stopPropagation();
       hidePop();
       browser.storage.local.set({ matchStatsDetails: !details });
     },
-    true,
+    { capture: true },
   );
 
   // The details card: one for the page, in <body> (the scoreboard's cells are transformed and
@@ -483,8 +484,7 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     pop.style.top = `${r.bottom + 6 + height <= innerHeight ? r.bottom + 6 : Math.max(4, r.top - 6 - height)}px`;
   }
 
-  document.addEventListener('mouseover', (e) => {
-    if (!isAlive()) return;
+  ctx.addEventListener(document, 'mouseover', (e) => {
     const block =
       e.target instanceof Element
         ? e.target.closest(details ? `[${MARK}="row"]` : `[${MARK}="player"], [${MARK}="row"]`)
@@ -493,7 +493,7 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     if (block) showPop(block);
     else hidePop();
   });
-  addEventListener('scroll', hidePop, true);
+  ctx.addEventListener(window, 'scroll', hidePop, { capture: true });
 
   // "queue:steamId" -> { form, at }; failed lookups -> { form: null, at }.
   const forms = new Map<string, CacheEntry>();

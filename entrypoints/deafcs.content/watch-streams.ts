@@ -61,10 +61,10 @@ function restore() {
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
-export function watchStreams({ feature, t, isAlive }: Common) {
+export function watchStreams({ ctx, feature, t, isAlive }: Common) {
   let count: number | null = null; // null: not loaded, or the last request failed
   let loadedAt = 0;
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let timer: number | null = null;
 
   async function load() {
     // Not while the tab is in the background: it catches up when it comes back.
@@ -87,8 +87,8 @@ export function watchStreams({ feature, t, isAlive }: Common) {
 
   function check() {
     if (!timer) {
-      timer = setInterval(load, REFRESH_MS);
-      document.addEventListener('visibilitychange', onVisible);
+      timer = ctx.setInterval(load, REFRESH_MS);
+      ctx.addEventListener(document, 'visibilitychange', onVisible);
       load();
     }
     const link = document.querySelector(WATCH_LINK);

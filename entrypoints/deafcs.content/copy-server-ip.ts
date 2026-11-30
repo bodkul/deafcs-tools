@@ -11,7 +11,7 @@ const CAPTURE_TIMEOUT_MS = 3000;
 // Interactions after which the clipboard is usually writable again.
 const RETRY_EVENTS = ['pointerdown', 'keydown', 'focus'] as const;
 
-export function copyServerIp({ t, isAlive, toast, feature, isMatchPage }: Common) {
+export function copyServerIp({ ctx, t, isAlive, toast, feature, isMatchPage }: Common) {
   // Match whose server bar was already handled; reset when the bar goes away,
   // so a server bar shown again is copied again.
   let handledMatch: string | null = null;
@@ -95,7 +95,7 @@ export function copyServerIp({ t, isAlive, toast, feature, isMatchPage }: Common
       }
     }
 
-    for (const type of RETRY_EVENTS) window.addEventListener(type, retry, true);
+    for (const type of RETRY_EVENTS) ctx.addEventListener(window, type, retry, { capture: true });
   }
 
   async function check() {

@@ -71,6 +71,10 @@ export function createCommon(ctx: ContentScriptContext) {
   // stand down. ContentScriptContext tracks both.
   const isAlive = () => ctx.isValid;
 
+  // Listeners and timers that features add with ctx.addEventListener / ctx.setInterval /
+  // ctx.setTimeout go away with this copy; feature() disconnects its observers here too.
+  ctx.onInvalidated(() => log('extension was reloaded or updated, stopping this copy'));
+
   function notify(changedKeys: string[]) {
     for (const fn of listeners) {
       try {
@@ -174,8 +178,6 @@ export function createCommon(ctx: ContentScriptContext) {
     return !!(el?.isConnected && el.getClientRects().length);
   }
 
-  let orphanLogged = false;
-
   // Runs a feature check, logging failures instead of leaving unhandled rejections.
   function runCheck(callback: () => unknown) {
     Promise.resolve()
@@ -194,16 +196,13 @@ export function createCommon(ctx: ContentScriptContext) {
   ) {
     let scheduled = false;
     const observer = new MutationObserver(() => {
-      if (!isAlive()) {
-        observer.disconnect();
-        if (!orphanLogged) log('extension was reloaded, stopping. Reload the page to pick up the new version');
-        orphanLogged = true;
-        return;
-      }
+      // Reading ctx.isValid is what notices a reload (Firefox, or Chrome without a new copy)
+      // and invalidates the context, which disconnects this observer through feature().
+      if (!isAlive()) return observer.disconnect();
       if (immediate) return runCheck(callback);
       if (scheduled) return;
       scheduled = true;
-      setTimeout(() => {
+      ctx.setTimeout(() => {
         scheduled = false;
         runCheck(callback);
       }, 50);
@@ -222,7 +221,13 @@ export function createCommon(ctx: ContentScriptContext) {
     { check, observe, immediate = false, onDisable }: FeatureOptions,
   ) {
     let observer: MutationObserver | null = null;
+    // Invalid: stops without onDisable, so what is on the page stays for the new copy to take over.
+    ctx.onInvalidated(() => {
+      observer?.disconnect();
+      observer = null;
+    });
     onSettings((settings) => {
+      if (!isAlive()) return;
       const on = settings.enabled && settings[key];
       if (on && !observer) {
         observer = observeDom(check, observe, { immediate });
@@ -251,6 +256,7 @@ export function createCommon(ctx: ContentScriptContext) {
   const joinButton = () => (isMatchPage() ? document.querySelector<HTMLButtonElement>(JOIN_BUTTON_SELECTOR) : null);
 
   return {
+    ctx,
     t,
     isAlive,
     onSettings,

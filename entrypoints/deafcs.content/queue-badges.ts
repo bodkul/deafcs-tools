@@ -66,7 +66,7 @@ function parse(detail: unknown): Counts | null {
   }
 }
 
-export function queueBadges({ feature, t }: Common) {
+export function queueBadges({ ctx, feature, t }: Common) {
   let counts: Counts | null = null; // null: no data from the site (yet)
   let listening = false;
 
@@ -78,7 +78,7 @@ export function queueBadges({ feature, t }: Common) {
   function start() {
     if (listening) return;
     listening = true;
-    document.addEventListener('deafcs:queue-stats', onStats);
+    ctx.addEventListener(document, 'deafcs:queue-stats', onStats);
     document.dispatchEvent(new CustomEvent('deafcs:queue-start'));
   }
 

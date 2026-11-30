@@ -6,7 +6,7 @@ const READY_BUTTON_SELECTOR = 'button.tac-amber-cta';
 const READY_BUTTON_TEXT = /^\s*(?:ready|готов)\s*$/iu;
 const JITTER_MS = 700;
 
-export function autoReady({ isAlive, onSettings, isVisible, feature, matchFoundDialogs }: Common) {
+export function autoReady({ ctx, isAlive, onSettings, isVisible, feature, matchFoundDialogs }: Common) {
   let delaySec = DEFAULTS.autoReadyDelaySec;
   // State of the current Match Found, reset once the dialog is gone. Kept by time, not by
   // element: the site re-renders the dialog while the "N / 10 Confirmed" counter changes.
@@ -37,7 +37,7 @@ export function autoReady({ isAlive, onSettings, isVisible, feature, matchFoundD
       const ms = delaySec * 1000 + Math.random() * JITTER_MS;
       clickAt = Date.now() + ms;
       log(`auto-ready: Match Found, clicking Ready in ~${delaySec}s`);
-      setTimeout(check, ms);
+      ctx.setTimeout(check, ms);
     }
     if (Date.now() < clickAt) return;
 

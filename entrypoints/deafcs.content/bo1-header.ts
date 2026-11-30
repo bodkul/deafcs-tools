@@ -114,7 +114,7 @@ function isBestOf1() {
   return n === undefined || n === '1';
 }
 
-export function bo1Header({ feature, isMatchPage }: Common) {
+export function bo1Header({ ctx, feature, isMatchPage }: Common) {
   let open = false; // the rewards card shown over the page
 
   function check() {
@@ -212,20 +212,21 @@ export function bo1Header({ feature, isMatchPage }: Common) {
 
   // The button opens and closes the card. A click elsewhere (not in the card), Escape, or a
   // scroll of the page (the card stays put while the button moves away) closes it.
-  document.addEventListener('click', (e) => {
+  ctx.addEventListener(document, 'click', (e) => {
     if (!isOn() || !(e.target instanceof Element)) return;
     if (e.target.closest(`[${MARK}="rewards"]`)) return setOpen(!open);
     if (open && !e.target.closest(`[${MARK}="float"]`)) setOpen(false);
   });
-  document.addEventListener('keydown', (e) => {
+  ctx.addEventListener(document, 'keydown', (e) => {
     if (e.key === 'Escape' && open && isOn()) setOpen(false);
   });
-  addEventListener(
+  ctx.addEventListener(
+    window,
     'scroll',
     (e) => {
       if (open && !(e.target instanceof Element && e.target.closest(`[${MARK}="float"]`))) setOpen(false);
     },
-    true,
+    { capture: true },
   );
 
   const isOn = feature('bo1Header', 'bo1-header', {
