@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Match page (https://deafcs.net/matches/<id>), right after the match: the "Stats ready in 1:35"
 // card takes the left column by itself (Bo1 Map in the Header has moved the map card out), and
@@ -36,14 +37,6 @@ const CSS = `
   }
 `;
 
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
-}
-
 function restore() {
   document.getElementById(STYLE_ID)?.remove();
   for (const el of document.querySelectorAll(`[${CHIP}]`)) el.remove();
@@ -59,7 +52,7 @@ export function statsTimer({ feature, isMatchPage }: Common) {
     const column = card?.closest('.grid.grid-cols-1');
     const block = column ? [...column.children].find((el) => el.contains(card!)) : undefined;
     if (!card || !time || !facts || !block) return restore();
-    ensureStyle();
+    ensureStyle(STYLE_ID, CSS);
 
     for (const el of document.querySelectorAll(`[${MOVED}]`)) if (el !== block) el.removeAttribute(MOVED);
     if (!block.hasAttribute(MOVED)) block.setAttribute(MOVED, '');

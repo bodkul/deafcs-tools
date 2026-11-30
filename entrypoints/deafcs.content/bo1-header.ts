@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 import { MOVED } from './stats-timer';
 
 // Best of 1 on a match page (https://deafcs.net/matches/<id>): the one map's card in the left
@@ -85,14 +86,6 @@ const CSS = `
   [${MARK}="wide"] { grid-template-columns: minmax(0, 1fr) !important; }
 `;
 
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
-}
-
 // Sets or clears a mark, touching the element only when it changes.
 function mark(el: Element, value: string | null) {
   if (value === null) {
@@ -132,7 +125,7 @@ export function bo1Header({ feature, isMatchPage }: Common) {
     const slot = poster.closest('.flex.flex-col.gap-3')?.parentElement;
     const column = slot?.parentElement;
     if (!slot || !column) return restore();
-    ensureStyle();
+    ensureStyle(STYLE_ID, CSS);
 
     // The card's poster is 400 or 800px wide (/_ipx/w_400/…), blurry across the header: the
     // site's resizer at 1600px (1600×856, ~185 KB), the original (2336×1250, ~360 KB) on 2x screens.

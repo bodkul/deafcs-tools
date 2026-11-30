@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Match history on a player page: https://deafcs.net/players/<id>. Each match is a
 // "group/row" card; a cancelled one has a status badge instead of a score, in the site's language:
@@ -10,14 +11,7 @@ const STATUS_SELECTOR = '.result-cell .result-status';
 const CANCELLED_TEXT = /cancel|отмен|скасов/iu;
 const HIDDEN_ATTR = 'data-deafcs-hidden';
 const STYLE_ID = 'deafcs-hide-cancelled';
-
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `[${HIDDEN_ATTR}] { display: none !important; }`;
-  (document.head || document.documentElement).appendChild(style);
-}
+const CSS = `[${HIDDEN_ATTR}] { display: none !important; }`;
 
 const isCancelled = (row: Element) =>
   [...row.querySelectorAll(STATUS_SELECTOR)].some((s) => CANCELLED_TEXT.test(s.textContent ?? ''));
@@ -35,7 +29,7 @@ function check() {
   if (!PLAYER_PAGE_PATH.test(location.pathname)) return restore();
   const rows = document.querySelectorAll(ROW_SELECTOR);
   if (!rows.length) return;
-  ensureStyle();
+  ensureStyle(STYLE_ID, CSS);
   // Vue reuses row elements when paging, so every row is rechecked, not only new ones.
   for (const row of rows) setHidden(row, isCancelled(row));
 }

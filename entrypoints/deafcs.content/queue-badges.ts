@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Play in the sidebar (every deafcs.net page): a badge per matchmaking mode with the number of
 // players queued in it, in the mode's color, instead of the site's single amber total. The numbers
@@ -50,14 +51,6 @@ const CSS = `
 
 type Counts = Record<string, number>;
 
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
-}
-
 function restore() {
   document.getElementById(STYLE_ID)?.remove();
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
@@ -99,7 +92,7 @@ export function queueBadges({ feature, t }: Common) {
       document.querySelector(`[${LINK_MARK}]`)?.removeAttribute(LINK_MARK);
       return;
     }
-    ensureStyle();
+    ensureStyle(STYLE_ID, CSS);
     if (!link.hasAttribute(LINK_MARK)) link.setAttribute(LINK_MARK, '');
     for (const el of document.querySelectorAll(`[${MARK}]`)) {
       if (el.parentElement !== link || !shown.some((m) => m.key === el.getAttribute(MARK))) el.remove();

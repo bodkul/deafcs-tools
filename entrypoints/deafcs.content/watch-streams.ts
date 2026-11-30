@@ -1,5 +1,6 @@
 import { log, warn } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Watch in the sidebar (every deafcs.net page): next to the site's red badge (live matches), a
 // purple one with the number of players streaming on Twitch now, the "Live now" cards of
@@ -55,14 +56,6 @@ function countStreams(data: { official?: LiveStream | null; mains?: LiveStream[]
   return channels.size;
 }
 
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
-}
-
 function restore() {
   document.getElementById(STYLE_ID)?.remove();
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
@@ -101,7 +94,7 @@ export function watchStreams({ feature, t, isAlive }: Common) {
     const link = document.querySelector(WATCH_LINK);
     let badge = document.querySelector<HTMLElement>(`[${MARK}]`);
     if (!link || !count) return badge?.remove();
-    ensureStyle();
+    ensureStyle(STYLE_ID, CSS);
     if (badge?.parentElement !== link) {
       badge?.remove();
       badge = document.createElement('span');

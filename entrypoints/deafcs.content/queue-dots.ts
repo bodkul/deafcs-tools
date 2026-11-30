@@ -1,5 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Game mode tiles on the play page; each has a seat diagram (role="img", one <i> per seat)
 // and a "<b>N</b> in queue" / "Nobody queued" line. The site lights up only "your" seat;
@@ -29,14 +30,6 @@ const queueNumber = (text: string) => {
   const m = text.match(IN_QUEUE);
   return m ? Number(m[1] ?? m[2]) : undefined;
 };
-
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
-}
 
 // Number from "<b>N</b> in queue"; "Nobody queued" has no <b>. Text-free, so it works in any site language.
 function queuedCount(tile: Element) {
@@ -71,7 +64,7 @@ function setDot(dot: Element, state: 'on' | 'off' | null) {
 function check() {
   const diagrams = document.querySelectorAll(DIAGRAM_SELECTOR);
   if (!diagrams.length) return;
-  ensureStyle();
+  ensureStyle(STYLE_ID, CSS);
   for (const diagram of diagrams) {
     const tile = diagram.closest(TILE_SELECTOR);
     const count = tile ? queuedCount(tile) : searchingCount(diagram);

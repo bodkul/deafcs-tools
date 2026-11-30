@@ -1,6 +1,7 @@
 import type { StringKey } from '@/utils/i18n';
 import { log, warn } from '@/utils/shared';
 import type { Common } from './common';
+import { ensureStyle } from './style';
 
 // Recent form of the match players, from csdeaf.com (which reads the deafcs.net API): K/D, ADR,
 // win and headshot rate on every player card from the captain pick through the veto (free players
@@ -303,14 +304,6 @@ const HINT_MIN_MATCHES = 3;
 interface CacheEntry {
   form: PlayerForm | null;
   at: number;
-}
-
-function ensureStyle() {
-  if (document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = CSS;
-  (document.head || document.documentElement).appendChild(style);
 }
 
 // Queue of the match on this page, or null when the header is not there (yet) or unknown.
@@ -820,7 +813,7 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     ];
     load(queue, all, check);
 
-    ensureStyle();
+    ensureStyle(STYLE_ID, CSS);
     document.documentElement.toggleAttribute(DETAILS, details);
     if (picking) renderPick(queue);
     renderTeams(queue, teams);

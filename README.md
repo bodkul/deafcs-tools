@@ -51,10 +51,10 @@ Layout:
 - `components/ui/`: [shadcn/ui](https://ui.shadcn.com) components on [Base UI](https://base-ui.com) (style `base-nova`); add more with `pnpm shadcn add <name>`. They import `cn()` straight from the [`cn`](https://github.com/shadcn-ui/cn) package.
 - `entrypoints/background.ts`: update check for manual installs; in Chrome, injects the content script into tabs open at install time.
 - `utils/shared.ts`: settings, defaults, logging.
-- `utils/i18n.ts`, `utils/locales/`: texts of the popup and the deafcs.net pages with [i18next](https://www.i18next.com), in
-  the language picked in the popup (English, Russian, Ukrainian, Spanish, Brazilian Portuguese). `en.ts` is the source
-  and types every key; plurals use i18next's `_one` / `_few` / `_many` / `_other` keys (the ones each language has) with
-  `count`. `public/_locales/` only translates the manifest
+- `utils/i18n.ts`, `utils/locales/`: texts of the popup and the deafcs.net pages, in the language picked in the popup
+  (English, Russian, Ukrainian, Spanish, Brazilian Portuguese). `en.ts` is the source and types every key; `{{name}}`
+  takes a value, and plurals use `_one` / `_few` / `_many` / `_other` keys (the ones each language has, picked with
+  `Intl.PluralRules`) with `count`. `public/_locales/` only translates the manifest
   description (browser.i18n follows the browser's language).
 - `store/`: store listing texts and screenshots; not part of the build or the sources zip.
 
@@ -85,7 +85,7 @@ Requirements:
 
 - Any OS that runs Node.js: Windows, macOS or Linux (built on Windows 11 x64)
 - Node.js 26 (built with 26.7.0)
-- pnpm 12.21.0 (`npm install -g pnpm@12.21.0`)
+- pnpm 12.23.0 (`npm install -g pnpm@12.23.0`)
 - Internet access for `pnpm install` (packages come from the npm registry, pinned by `pnpm-lock.yaml`)
 
 Build:
