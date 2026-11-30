@@ -36,6 +36,10 @@ export const isSettingKey = (key: string): key is SettingKey => key in DEFAULTS;
 const LATEST_URL = 'https://raw.githubusercontent.com/bodkul/deafcs-tools/main/package.json';
 export const UPDATE_CHECK_MS = 24 * 60 * 60_000;
 
+// Every request gives up after this: a hung server must not leave a feature waiting for good
+// (a failed request is retried on the feature's own schedule).
+export const FETCH_TIMEOUT_MS = 15_000;
+
 // Store listings. Manual installs are pointed there: store builds update themselves.
 export const STORE = import.meta.env.FIREFOX
   ? { name: 'Firefox Add-ons', url: 'https://addons.mozilla.org/firefox/addon/deafcs-tools/' }
@@ -56,7 +60,7 @@ export async function isManualInstall() {
 export async function checkUpdate() {
   if (!(await isManualInstall())) return;
   try {
-    const res = await fetch(LATEST_URL, { cache: 'no-store' });
+    const res = await fetch(LATEST_URL, { cache: 'no-store', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { version } = await res.json();
     log('latest version on GitHub:', version);

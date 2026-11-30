@@ -1,4 +1,4 @@
-import { log, warn } from '@/utils/shared';
+import { FETCH_TIMEOUT_MS, log, warn } from '@/utils/shared';
 import type { Common } from './common';
 import { ensureStyle } from './style';
 
@@ -71,7 +71,7 @@ export function watchStreams({ feature, t, isAlive }: Common) {
     if (document.visibilityState === 'hidden' || !isAlive() || !isOn()) return;
     loadedAt = Date.now();
     try {
-      const res = await fetch(LIVE_URL);
+      const res = await fetch(LIVE_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       count = countStreams(await res.json());
     } catch (e) {

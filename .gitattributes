@@ -1,0 +1,4 @@
+# LF everywhere, whatever core.autocrlf says: the AMO sources zip must be the same built on
+# Windows as in CI on Linux.
+* text=auto eol=lf
+*.png binary

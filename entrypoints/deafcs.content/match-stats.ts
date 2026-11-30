@@ -1,5 +1,5 @@
 import type { StringKey } from '@/utils/i18n';
-import { log, warn } from '@/utils/shared';
+import { FETCH_TIMEOUT_MS, log, warn } from '@/utils/shared';
 import type { Common } from './common';
 import { ensureStyle } from './style';
 
@@ -509,7 +509,9 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     for (let i = 0; i < missing.length; i += MAX_IDS) {
       const batch = missing.slice(i, i + MAX_IDS);
       for (const id of batch) pending.add(`${queue}:${id}`);
-      fetch(`${STATS_URL}?ids=${batch.join(',')}&queue=${queue}`)
+      fetch(`${STATS_URL}?ids=${batch.join(',')}&queue=${queue}`, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      })
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json() as Promise<{ players: PlayerForm[] }>;
