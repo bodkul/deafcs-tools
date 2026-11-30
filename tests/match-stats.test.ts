@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { shortMap, vetoHints } from '@/entrypoints/deafcs.content/match-stats';
+import { shortMap } from '@/entrypoints/deafcs.content/match-stats/render';
+import { vetoHints } from '@/entrypoints/deafcs.content/match-stats/veto';
 
 // A map tile with team 1's and team 2's [wins, matches] there.
 const tile = (map: string, [w1, m1]: [number, number], [w2, m2]: [number, number]) => ({

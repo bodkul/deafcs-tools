@@ -59,8 +59,10 @@ Layout:
   takes a value, and plurals use `_one` / `_few` / `_many` / `_other` keys (the ones each language has, picked with
   `Intl.PluralRules`) with `count`. `public/_locales/` only translates the manifest
   description (browser.i18n follows the browser's language).
-- `tests/`: unit tests with vitest: texts and plurals, versions, veto hints, and how a feature turns on, off and stops
-  once the extension is reloaded (`common.test.ts`, on happy-dom with WXT's fake `browser`).
+- `tests/`: vitest. Texts and plurals, versions, veto hints; how a feature turns on, off and stops once the extension
+  is reloaded; and the features on made-up pages in happy-dom with WXT's fake `browser` (`tests/dom.ts`): only what
+  their selectors need and made-up players, never a saved deafcs.net page. When the site changes, a failing test
+  shows which selector broke.
 - `store/`: store listing texts and screenshots; not part of the build or the sources zip.
 
 To release: bump `version` in `package.json` and in the root `manifest.json`, write the AMO version notes in
