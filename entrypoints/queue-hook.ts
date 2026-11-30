@@ -33,7 +33,10 @@ export default defineUnlistedScript(() => {
       if (subscribed.has(store) || typeof store.$subscribe !== 'function') continue;
       if (!('regionStats' in store) && !('preferredRegions' in store)) continue;
       try {
-        subscribed.set(store, store.$subscribe(() => report(), { detached: true, flush: 'sync' }));
+        subscribed.set(
+          store,
+          store.$subscribe(() => report(), { detached: true, flush: 'sync' }),
+        );
       } catch {
         // Not a Pinia store after all: the poll still covers it.
       }
@@ -52,9 +55,11 @@ export default defineUnlistedScript(() => {
   }
 
   function stores(): Store[] {
-    const el = document.querySelector('#__nuxt') as (Element & { __vue_app__?: any }) | null;
-    const pinia = el?.__vue_app__?.config?.globalProperties?.$pinia;
-    const map: Map<string, Store> | undefined = pinia?._s;
+    // Nuxt's Vue app on its root element, and Pinia's stores by id (_s) on the app.
+    type Pinia = { _s?: Map<string, Store> };
+    type Root = Element & { __vue_app__?: { config?: { globalProperties?: { $pinia?: Pinia } } } };
+    const el = document.querySelector<Root>('#__nuxt');
+    const map = el?.__vue_app__?.config?.globalProperties?.$pinia?._s;
     return map ? [...map.values()] : [];
   }
 
@@ -79,7 +84,10 @@ export default defineUnlistedScript(() => {
       for (const [queue, list] of Object.entries(stats[region] ?? {})) {
         if (!Array.isArray(list)) continue;
         let byIndex = groups.get(queue);
-        if (!byIndex) groups.set(queue, (byIndex = new Map()));
+        if (!byIndex) {
+          byIndex = new Map();
+          groups.set(queue, byIndex);
+        }
         for (const g of list) {
           const size = Number(g?.size);
           if (Number.isFinite(size) && size > 0) byIndex.set(g?.index, size);

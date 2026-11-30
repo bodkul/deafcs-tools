@@ -296,7 +296,12 @@ const MAP_POOL = ['de_ancient', 'de_anubis', 'de_inferno', 'de_mirage', 'de_nuke
 
 // "MIR" for de_mirage; other maps: their first three letters.
 const MAP_SHORT: Record<string, string> = { de_dust2: 'DUS', de_overpass: 'OVP', de_train: 'TRN', de_cbble: 'CBL' };
-export const shortMap = (map: string) => MAP_SHORT[map] ?? map.replace(/^[a-z]+_/, '').slice(0, 3).toUpperCase();
+export const shortMap = (map: string) =>
+  MAP_SHORT[map] ??
+  map
+    .replace(/^[a-z]+_/, '')
+    .slice(0, 3)
+    .toUpperCase();
 
 // Matches both teams need on a map before the veto suggests banning or keeping it.
 const HINT_MIN_MATCHES = 3;
@@ -345,9 +350,7 @@ function matchQueue(): Queue | null {
 const steamIdOf = (link: Element) => link.getAttribute('href')!.match(/^\/players\/(\d{17})/)?.[1];
 
 const idsIn = (root: Element | null): string[] =>
-  root
-    ? [...new Set([...root.querySelectorAll(PLAYER_LINK)].map(steamIdOf).filter((id): id is string => !!id))]
-    : [];
+  root ? [...new Set([...root.querySelectorAll(PLAYER_LINK)].map(steamIdOf).filter((id): id is string => !!id))] : [];
 
 // Name cells of the scoreboard with their player's Steam ID.
 function boardCells() {
@@ -820,9 +823,7 @@ export function matchStats({ feature, t, isMatchPage, onSettings, isAlive }: Com
     const teams = TEAM_SELECTORS.map((sel) => idsIn(document.querySelector(sel)));
     if (!queue || (!picking && !veto && !board.length && !teams.flat().length)) return;
 
-    const all = [
-      ...new Set([...teams.flat(), ...idsIn(document.querySelector(MIDDLE)), ...board.map((b) => b.id)]),
-    ];
+    const all = [...new Set([...teams.flat(), ...idsIn(document.querySelector(MIDDLE)), ...board.map((b) => b.id)])];
     load(queue, all, check);
 
     ensureStyle(STYLE_ID, CSS);

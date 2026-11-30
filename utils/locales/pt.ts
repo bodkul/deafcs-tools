@@ -45,7 +45,8 @@ export const pt: RomanceMessages = {
   statsEloTitle: 'ELO ganho ou perdido nessas partidas',
   statsDetailsHint: 'Passe o mouse: partidas, ELO, mapas e funções. Clique: mostrar sempre nos cartões do pick',
   matchStatsDetails: 'Detalhes nos cartões do pick',
-  matchStatsDetailsDesc: 'Partidas, ELO, mapas e funções sob cada jogador durante o pick. Na tabela da partida, ao passar o mouse',
+  matchStatsDetailsDesc:
+    'Partidas, ELO, mapas e funções sob cada jogador durante o pick. Na tabela da partida, ao passar o mouse',
   statsMapTitle:
     'Estatísticas do time neste mapa: partidas dos seus jogadores aqui, entre as últimas 100 de {{queue}} de cada jogador',
   statsMapLine: '{{rate}}% ({{wins}} vencidas de {{matches}})',

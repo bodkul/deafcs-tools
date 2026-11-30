@@ -26,6 +26,8 @@ pnpm zip               # .output/deafcs-tools-<version>-chrome.zip
 pnpm zip:firefox       # .output/deafcs-tools-<version>-firefox.zip + -sources.zip
 pnpm compile           # type check
 pnpm test              # unit tests (vitest, tests/)
+pnpm lint              # Biome: lint and format check
+pnpm format            # Biome: format and apply safe fixes
 ```
 
 To load a build by hand: `chrome://extensions` → Developer mode → "Load unpacked" → `.output/chrome-mv3`;
@@ -63,7 +65,7 @@ Layout:
 To release: bump `version` in `package.json` and in the root `manifest.json`, write the AMO version notes in
 `store/release-notes/<version>.txt`, push to `main`, then push the tag `v<version>`. The Release workflow attaches the
 Chrome zip, the Firefox zip and the sources zip to a GitHub pre-release, and fails if the tag doesn't match the
-`package.json` version or `manifest.json` differs from it, or if the type check or a test fails (CI, `.github/workflows/ci.yml`,
+`package.json` version or `manifest.json` differs from it, or if lint, the type check or a test fails (CI, `.github/workflows/ci.yml`,
 runs them and both builds on every push to `main` and every pull request). With the repository variable `STORE_SUBMIT` = `true` it then
 runs Submit to stores (`.github/workflows/submit.yml`): the release's zips go to the Chrome Web Store and to Firefox
 Add-ons for review (secrets listed in the workflow). Submit to stores can also be run by hand for a released tag.

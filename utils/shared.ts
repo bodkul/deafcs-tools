@@ -93,4 +93,3 @@ export function clamp(key: keyof typeof LIMITS, value: unknown): number {
   if (value === '' || value == null || !Number.isFinite(n)) return DEFAULTS[key];
   return Math.min(Math.max(n, min), max);
 }
-

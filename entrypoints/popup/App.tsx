@@ -46,7 +46,17 @@ import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
 // The popup: a home page (quick switches, the sections, what's new) and one page per section,
 // opened from its tile and left with Back.
-type SwitchKey = 'autoReady' | 'copyServerIp' | 'autoJoinServer' | 'queueDots' | 'matchStats' | 'hideCancelled' | 'bo1Header' | 'watchStreams' | 'queueBadges' | 'statsTimer';
+type SwitchKey =
+  | 'autoReady'
+  | 'copyServerIp'
+  | 'autoJoinServer'
+  | 'queueDots'
+  | 'matchStats'
+  | 'hideCancelled'
+  | 'bo1Header'
+  | 'watchStreams'
+  | 'queueBadges'
+  | 'statsTimer';
 type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'interface';
 
 // Sections by what they are for, in the order a match goes: matchmaking (queue, accept), the
@@ -128,7 +138,13 @@ export default function App() {
     t('stateCount', { on: keys.filter((k) => state[k]).length, total: keys.length });
 
   const featureCard = (key: SwitchKey) => (
-    <SettingCard key={key} title={t(key)} desc={t(`${key}Desc` as StringKey)} checked={state[key]} onChange={toggle(key)} />
+    <SettingCard
+      key={key}
+      title={t(key)}
+      desc={t(`${key}Desc` as StringKey)}
+      checked={state[key]}
+      onChange={toggle(key)}
+    />
   );
 
   let content: ReactNode;
@@ -165,7 +181,13 @@ export default function App() {
       break;
     case 'stats':
       content = (
-        <SubPage title={t('matchStats')} onBack={() => setPage('home')} t={t} checked={state.matchStats} onChange={toggle('matchStats')}>
+        <SubPage
+          title={t('matchStats')}
+          onBack={() => setPage('home')}
+          t={t}
+          checked={state.matchStats}
+          onChange={toggle('matchStats')}
+        >
           <p className="text-sm text-muted-foreground">{t('matchStatsDesc')}</p>
           <div className={cn('grid gap-2', !state.matchStats && 'pointer-events-none opacity-45')}>
             <SettingCard
@@ -295,7 +317,9 @@ function StoreBanner({ t, latest }: { t: T; latest: string }) {
       <Alert>
         <Download />
         <AlertDescription>
-          {isNewer(latest, VERSION) ? t('storeUpdate', { version: latest, store: STORE.name }) : t('storeNow', { store: STORE.name })}
+          {isNewer(latest, VERSION)
+            ? t('storeUpdate', { version: latest, store: STORE.name })
+            : t('storeNow', { store: STORE.name })}
         </AlertDescription>
         <AlertAction>
           <Button size="xs" nativeButton={false} render={<a href={STORE.url} target="_blank" rel="noreferrer" />}>
@@ -317,7 +341,11 @@ function Tile(props: { icon: LucideIcon; title: string; sub: string; onOpen: () 
       role="button"
       tabIndex={0}
       onClick={onOpen}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        onOpen();
+      }}
       className="cursor-pointer flex-nowrap hover:bg-muted/50"
     >
       <ItemMedia variant="icon">

@@ -46,7 +46,10 @@ export function resolveLang(lang: string): Lang {
 // lang has neither (not a plural key).
 function plural(lang: Lang, key: string, count: number): string | undefined {
   let rules = plurals.get(lang);
-  if (!rules) plurals.set(lang, (rules = new Intl.PluralRules(lang)));
+  if (!rules) {
+    rules = new Intl.PluralRules(lang);
+    plurals.set(lang, rules);
+  }
   const messages = MESSAGES[lang];
   return messages[`${key}_${rules.select(count)}`] ?? messages[`${key}_other`];
 }

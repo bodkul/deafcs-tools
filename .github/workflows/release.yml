@@ -49,7 +49,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Same checks as CI (ci.yml): no release with a type error or a failing test.
+      # Same checks as CI (ci.yml): no release with a lint error, a type error or a failing test.
+      - name: Lint and format
+        run: pnpm lint
+
       - name: Type check
         run: pnpm compile
 

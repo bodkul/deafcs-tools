@@ -1,9 +1,9 @@
 /* Classes come only from the popup and the UI components. Tailwind's automatic scan would also read
    README, workflows etc., so a build from the AMO sources zip (which lacks some of them) would differ. */
 @import "tailwindcss" source(none);
+@import "shadcn/tailwind.css";
 @source "./";
 @source "../../components";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -68,7 +68,11 @@
   }
 
   body {
-    @apply w-[440px] min-h-[400px] bg-background text-foreground antialiased select-none;
-    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    @apply w-110 min-h-100 bg-background text-foreground antialiased select-none;
+    font:
+      13px / 1.4 system-ui,
+      -apple-system,
+      "Segoe UI",
+      sans-serif;
   }
 }

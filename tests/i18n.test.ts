@@ -39,7 +39,9 @@ describe('translate', () => {
   it("uses Spanish and Portuguese 'many' for millions", () => {
     expect(translate('es', 'statsMatches', { count: 1 })).toBe('1 partida');
     expect(translate('es', 'statsMatches', { count: 2 })).toBe('2 partidas');
-    expect(translate('pt', 'statsMatches', { count: 1_000_000 })).toBe(pt.statsMatches_many.replace('{{count}}', '1000000'));
+    expect(translate('pt', 'statsMatches', { count: 1_000_000 })).toBe(
+      pt.statsMatches_many.replace('{{count}}', '1000000'),
+    );
   });
 
   it('follows the browser language for "auto", English when it is not supported', () => {
@@ -55,7 +57,13 @@ describe('translate', () => {
 // whole numbers: a missing form would show English on the page.
 describe('locales', () => {
   const plain = Object.keys(en).filter((k) => !/_(one|other)$/.test(k));
-  const plurals = [...new Set(Object.keys(en).filter((k) => k.endsWith('_other')).map((k) => k.slice(0, -'_other'.length)))];
+  const plurals = [
+    ...new Set(
+      Object.keys(en)
+        .filter((k) => k.endsWith('_other'))
+        .map((k) => k.slice(0, -'_other'.length)),
+    ),
+  ];
   const COUNTS = [0, 1, 2, 3, 5, 11, 21, 22, 101, 1_000_000];
 
   for (const lang of LANGS) {

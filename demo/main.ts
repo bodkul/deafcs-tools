@@ -65,7 +65,10 @@ const teamName = (i: number) => `${teams[i]![0]!.name}'s Team`;
 // The site's card: avatar, name (a link to the player page, which the extension reads the Steam
 // ID from) and ELO.
 function card(p: Player, accent: string, captain = false) {
-  const initials = p.name.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase();
+  const initials = p.name
+    .replace(/[^a-z0-9]/gi, '')
+    .slice(0, 2)
+    .toUpperCase();
   return el(
     'div',
     { class: 'draft-player-card', style: `--accent: ${accent}` },
@@ -73,7 +76,12 @@ function card(p: Player, accent: string, captain = false) {
       'a',
       { class: 'who', href: `/players/${p.id}` },
       el('span', { class: 'avatar', style: `background: hsl(${p.hue} 70% 62%)` }, initials),
-      el('span', { class: 'name' }, p.name, ...(captain ? [el('span', { class: 'crown', title: 'Captain' }, '♛')] : [])),
+      el(
+        'span',
+        { class: 'name' },
+        p.name,
+        ...(captain ? [el('span', { class: 'crown', title: 'Captain' }, '♛')] : []),
+      ),
     ),
     el('span', { class: 'elo' }, String(p.elo)),
   );
@@ -92,7 +100,11 @@ function panel(i: number) {
       el('div', {}, el('span', { class: 'team-tick' }), el('h3', {}, teamName(i))),
       el('div', { class: 'avg' }, 'Avg', el('b', {}, String(avg))),
     ),
-    el('div', { class: 'pips' }, ...[0, 1, 2, 3, 4].map((k) => el('span', { class: k < members.length ? 'slot-pip filled' : 'slot-pip' }))),
+    el(
+      'div',
+      { class: 'pips' },
+      ...[0, 1, 2, 3, 4].map((k) => el('span', { class: k < members.length ? 'slot-pip filled' : 'slot-pip' })),
+    ),
     el('div', { class: 'cards' }, ...members.map((p, k) => card(p, accent, k === 0))),
   );
 }
@@ -182,7 +194,9 @@ function middle() {
     el(
       'div',
       { class: 'free' },
-      ...free.map((p) => el('div', { 'data-testid': `captain-pick-player-${p.id}`, 'data-id': p.id }, card(p, 'var(--border)'))),
+      ...free.map((p) =>
+        el('div', { 'data-testid': `captain-pick-player-${p.id}`, 'data-id': p.id }, card(p, 'var(--border)')),
+      ),
     ),
   );
 }

@@ -1,7 +1,17 @@
 // Answers GET /api/deafcs/stats with made-up forms, the same for a player on every load (seeded
 // by the Steam ID and the queue). Other requests go through.
 // The deafcs.net veto pool, and de_train: a map out of the pool, from older matches (the cards leave it out).
-const MAPS = ['de_ancient', 'de_anubis', 'de_inferno', 'de_mirage', 'de_nuke', 'de_dust2', 'de_cbble', 'de_cache', 'de_train'];
+const MAPS = [
+  'de_ancient',
+  'de_anubis',
+  'de_inferno',
+  'de_mirage',
+  'de_nuke',
+  'de_dust2',
+  'de_cbble',
+  'de_cache',
+  'de_train',
+];
 const ROLES = ['sniper', 'entry', 'clutcher', 'support', 'anchor'];
 
 // Players with no matches in the queue: their card shows "—".
@@ -13,13 +23,25 @@ function rng(seed: string) {
   return () => {
     h = Math.imul(h ^ (h >>> 15), 2246822507);
     h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
   };
 }
 
 function form(steamId: string, queue: string) {
   if (NEWCOMERS.has(steamId)) {
-    return { steamId, matches: 0, wins: 0, kd: 0, adr: 0, headshotRate: null, maps: [], roles: [], roleScores: {}, eloChange: null };
+    return {
+      steamId,
+      matches: 0,
+      wins: 0,
+      kd: 0,
+      adr: 0,
+      headshotRate: null,
+      maps: [],
+      roles: [],
+      roleScores: {},
+      eloChange: null,
+    };
   }
   const r = rng(`${queue}:${steamId}`);
   const between = (min: number, max: number) => min + r() * (max - min);

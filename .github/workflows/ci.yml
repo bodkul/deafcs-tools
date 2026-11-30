@@ -1,4 +1,4 @@
-# On every push to main and every pull request: type check, tests, and both builds, so a broken
+# On every push to main and every pull request: lint and format check, type check, tests, and both builds, so a broken
 # commit shows up before a release tag is pushed (release.yml runs the same checks again).
 name: CI
 
@@ -30,6 +30,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Lint and format
+        run: pnpm lint
 
       - name: Type check
         run: pnpm compile

@@ -171,7 +171,7 @@ export function createCommon(ctx: ContentScriptContext) {
     new Promise((r) => setTimeout(r, min + Math.random() * (max - min)));
 
   function isVisible(el: Element | null | undefined): boolean {
-    return !!(el && el.isConnected && el.getClientRects().length);
+    return !!(el?.isConnected && el.getClientRects().length);
   }
 
   let orphanLogged = false;
@@ -216,7 +216,11 @@ export function createCommon(ctx: ContentScriptContext) {
   // and then on DOM changes (observe/immediate are passed to observeDom). onDisable undoes what
   // the feature left on the page. Returns isOn(), for async work that must stop if the feature
   // was turned off in the meantime.
-  function feature(key: SettingKeyOf<boolean>, name: string, { check, observe, immediate = false, onDisable }: FeatureOptions) {
+  function feature(
+    key: SettingKeyOf<boolean>,
+    name: string,
+    { check, observe, immediate = false, onDisable }: FeatureOptions,
+  ) {
     let observer: MutationObserver | null = null;
     onSettings((settings) => {
       const on = settings.enabled && settings[key];
@@ -244,8 +248,7 @@ export function createCommon(ctx: ContentScriptContext) {
   const isMatchPage = () => MATCH_PAGE_PATH.test(location.pathname);
 
   // null outside match pages.
-  const joinButton = () =>
-    isMatchPage() ? document.querySelector<HTMLButtonElement>(JOIN_BUTTON_SELECTOR) : null;
+  const joinButton = () => (isMatchPage() ? document.querySelector<HTMLButtonElement>(JOIN_BUTTON_SELECTOR) : null);
 
   return {
     t,

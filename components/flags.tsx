@@ -5,7 +5,8 @@ import { cn } from 'cn';
 // 3:2 box and is cropped to it.
 type FlagProps = { className?: string };
 
-const box = (className?: string) => cn('h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/20', className);
+const box = (className?: string) =>
+  cn('h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/20', className);
 
 export function FlagGb({ className }: FlagProps) {
   const id = useId();
