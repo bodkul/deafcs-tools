@@ -1,5 +1,6 @@
 import type { ScriptPublicPath } from 'wxt/utils/inject-script';
-import { checkUpdate, log, warn } from '@/utils/shared';
+import { saveSettings } from '@/utils/settings';
+import { checkUpdate, isReportPermission, log, warn } from '@/utils/shared';
 
 // Manifest content_scripts paths are plain strings; executeScript is typed with WXT's public paths.
 type ScriptFiles = ScriptPublicPath[];
@@ -33,4 +34,15 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onStartup.addListener(checkUpdate);
+
+  // Firefox: "Report breakages" follows its data collection permission, also when the popup closed
+  // while Firefox asked, or when the permission is taken back in about:addons.
+  if (import.meta.env.FIREFOX) {
+    browser.permissions.onAdded.addListener((p) => {
+      if (isReportPermission(p)) saveSettings({ reportBreakage: true });
+    });
+    browser.permissions.onRemoved.addListener((p) => {
+      if (isReportPermission(p)) saveSettings({ reportBreakage: false });
+    });
+  }
 });

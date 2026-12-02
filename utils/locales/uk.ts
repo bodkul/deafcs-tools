@@ -38,6 +38,9 @@ export const uk: SlavicMessages = {
   bo1HeaderDesc: 'У матчі Bo1 карта на тлі шапки замість окремої картки',
   statsTimer: 'Таймер статистики в шапці',
   statsTimerDesc: 'Після матчу «Stats ready in» у шапці матчу, а не окремою карткою',
+  reportBreakage: 'Повідомляти про поломки',
+  reportBreakageDesc:
+    'Повідомляє нам, коли функція ламається після оновлення deafcs.net: яка, тип сторінки, версія й мова сайту. Нічого про вас',
   statsNoMatches: 'Немає матчів {{queue}}',
   statsMatches_one: '{{count}} матч',
   statsMatches_few: '{{count}} матчі',

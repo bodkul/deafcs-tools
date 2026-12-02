@@ -29,9 +29,11 @@ export default defineConfig({
         gecko: {
           id: 'deafcs-tools@csdeaf.com',
           // Required by AMO for new add-ons. Player & Map Stats sends the Steam IDs shown on a
-          // deafcs.net match page to api.csdeaf.com; nothing else leaves the browser.
+          // deafcs.net match page to api.csdeaf.com. Optional: breakage reports ("Report
+          // breakages", off by default; entrypoints/deafcs.content/report.ts), asked for in the popup.
           data_collection_permissions: {
             required: ['websiteContent'],
+            optional: ['technicalAndInteraction'],
           },
         },
       },

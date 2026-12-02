@@ -52,7 +52,7 @@ DeafCS Tools makes playing on deafcs.net easier. Every feature can be turned on 
 
 Available in English, Russian, Ukrainian, Spanish and Portuguese.
 
-The add-on works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. Nothing else leaves your browser. See the privacy policy for details.
+The add-on works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. If you turn on "Report breakages" (off by default), it also tells api.csdeaf.com when a feature breaks on deafcs.net, with nothing about you. Nothing else leaves your browser. See the privacy policy for details.
 
 Source code: https://github.com/bodkul/deafcs-tools
 ```
@@ -74,7 +74,7 @@ DeafCS Tools упрощает игру на deafcs.net. Каждую функц�
 
 Доступно на русском, украинском, английском, испанском и португальском.
 
-Расширение работает только на deafcs.net. «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на api.csdeaf.com, чтобы посчитать их статистику; её можно выключить. Больше ничего из браузера не уходит. Подробности — в политике конфиденциальности.
+Расширение работает только на deafcs.net. «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на api.csdeaf.com, чтобы посчитать их статистику; её можно выключить. Если включить «Сообщать о поломках» (по умолчанию выключено), расширение ещё сообщает api.csdeaf.com, когда функция ломается на deafcs.net, — без данных о вас. Больше ничего из браузера не уходит. Подробности — в политике конфиденциальности.
 
 Исходный код: https://github.com/bodkul/deafcs-tools
 ```
@@ -108,6 +108,7 @@ Build from the attached sources zip (also in README.md, "Build from source"):
 Output: .output/deafcs-tools-<version>-firefox.zip (unpacked in .output/firefox-mv2/). Built with WXT, React and Tailwind CSS; no environment variables or .env files.
 
 Network requests:
+- https://api.csdeaf.com/api/tools/deafcs-tools/reports (my own server): only with "Report breakages" on (off by default, popup): when a feature's element is missing on a deafcs.net page or its check throws, the feature's name, the missing selector's name or the error message (long numbers removed), the page kind (match/player/other), the extension version, the browser and the site's language; at most once a day per report. Declared as optional technicalAndInteraction in data_collection_permissions and requested (permissions.request) when the switch is turned on; the background turns the switch off if the permission is revoked. The server counts reports per day and keeps the counts 90 days; no IP or ids.
 - https://api.csdeaf.com/api/deafcs/stats (my own server): Player & Map Stats sends the Steam IDs shown on a deafcs.net match page (max 10 per request) and the queue type, and gets back each player's recent stats. Declared as websiteContent in data_collection_permissions. The server doesn't log or store them; results are cached in memory for 5 minutes.
 - https://raw.githubusercontent.com/bodkul/deafcs-tools/main/package.json: update check for manual installs only. Skipped when management.getSelf().installType isn't "development", so AMO installs never make it.
 

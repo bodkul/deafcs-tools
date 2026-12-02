@@ -38,6 +38,9 @@ export const pt: RomanceMessages = {
   bo1HeaderDesc: 'Numa partida Bo1, o mapa vai para o fundo do cabeçalho em vez de um cartão próprio',
   statsTimer: 'Timer de stats no cabeçalho',
   statsTimerDesc: 'Depois da partida, «Stats ready in» fica no cabeçalho da partida em vez de um card próprio',
+  reportBreakage: 'Relatar falhas',
+  reportBreakageDesc:
+    'Avisa a gente quando um recurso quebra após uma mudança no deafcs.net: qual, o tipo de página, a versão e o idioma do site. Nada sobre você',
   statsNoMatches: 'Ainda sem partidas de {{queue}}',
   statsMatches_one: '{{count}} partida',
   statsMatches_many: '{{count}} partidas',

@@ -49,7 +49,7 @@ function parse(detail: unknown): Counts | null {
   }
 }
 
-export function queueBadges({ ctx, feature, t }: Common) {
+export function queueBadges({ ctx, feature, anchor, t }: Common) {
   let counts: Counts | null = null; // null: no data from the site (yet)
   let listening = false;
 
@@ -68,6 +68,9 @@ export function queueBadges({ ctx, feature, t }: Common) {
   function check() {
     start();
     const link = document.querySelector(PLAY_LINK);
+    // Play is in the menu on every page, and the site's store has the numbers on every page.
+    anchor('queue-badges', 'play-link', !!link);
+    anchor('queue-badges', 'queue-store', counts !== null);
     const shown = counts ? MODES.filter((m) => (counts![m.key] ?? 0) > 0) : [];
     // No data: leave the site's own badge alone.
     if (!link || !counts) {

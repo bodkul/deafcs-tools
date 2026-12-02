@@ -48,7 +48,9 @@ Layout:
 
 - `entrypoints/deafcs.content/`: the deafcs.net content script (plain TypeScript), one module per feature. What it adds
   to the page is styled with Tailwind classes prefixed `tools:` (`tailwind.css`: no preflight, spacing in px, the site's
-  theme colors); the site's own elements are restyled by plain CSS in each feature.
+  theme colors); the site's own elements are restyled by plain CSS in each feature. `report.ts`: "Report breakages"
+  (on in Chrome, opt-in in Firefox): a feature's anchor missing on deafcs.net (`anchor()` in its check) or its check throwing goes to
+  api.csdeaf.com, at most once a day per report; in Firefox it is the optional data collection `technicalAndInteraction`.
 - `entrypoints/copy-hook.ts`: patches the site's clipboard calls in the page's main world; injected by the content script.
 - `entrypoints/queue-hook.ts`: reads the queue sizes from the site's Pinia store in the page's main world, for Queues in
   the Menu; injected by the content script.

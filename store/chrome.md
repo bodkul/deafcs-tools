@@ -43,7 +43,7 @@ SITE
 
 Available in English, Russian, Ukrainian, Spanish and Portuguese.
 
-The extension works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. Nothing else leaves your browser. No analytics, no ads.
+The extension works only on deafcs.net. Player & Map Stats sends the Steam IDs of the players in your match to api.csdeaf.com to calculate their stats; you can turn it off. "Report breakages" (on by default, can be turned off) also tells api.csdeaf.com when a feature breaks on deafcs.net, with nothing about you. Nothing else leaves your browser. No analytics, no ads.
 
 Source code: https://github.com/bodkul/deafcs-tools
 
@@ -61,7 +61,7 @@ DeafCS Tools упрощает игру на deafcs.net. Каждую функц�
 • Точки очереди: на странице Play точки мест у каждого режима загораются по числу игроков в поиске.
 • Скрыть отменённые матчи: убирает отменённые матчи из истории на странице игрока.
 
-Расширение работает только на deafcs.net. «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на api.csdeaf.com, чтобы посчитать их статистику; её можно выключить. Больше ничего из браузера не уходит.
+Расширение работает только на deafcs.net. «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на api.csdeaf.com, чтобы посчитать их статистику; её можно выключить. «Сообщать о поломках» (по умолчанию включено, можно выключить) ещё сообщает api.csdeaf.com, когда функция ломается на deafcs.net, — без данных о вас. Больше ничего из браузера не уходит.
 ```
 
 ## Privacy practices tab
@@ -101,6 +101,10 @@ The content script runs only on deafcs.net: it reads the match page (Match Found
 What the extension collects (tick only this):
 
 - [x] **Website content** — Player & Map Stats sends the Steam IDs shown on a deafcs.net match page to api.csdeaf.com.
+
+"Report breakages" (on by default, can be turned off in the popup) sends only technical facts about the extension (feature, missing selector or error,
+page kind, version, browser, site language), none of the categories below, so it ticks nothing more. Mention it in
+the justification of the host permission if the review asks.
 
 Everything else stays unticked: personally identifiable information, health, financial and payment, authentication,
 personal communications, location, web history, user activity.

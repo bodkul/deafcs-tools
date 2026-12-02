@@ -3,6 +3,7 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { translate, type StringKey } from '@/utils/i18n';
 import { DEFAULTS, loadSettings, type Settings, watchSettings } from '@/utils/settings';
 import { error, log } from '@/utils/shared';
+import { createReporter } from './report';
 import { ensureTailwind, TAILWIND_CSS } from './style';
 
 type SettingsListener = (settings: Settings, changedKeys: string[]) => void;
@@ -88,6 +89,10 @@ export function createCommon(ctx: ContentScriptContext) {
   }
 
   const t = (key: StringKey, vars?: Record<string, string | number>) => translate(settings.lang, key, vars);
+
+  // Breakage reports, while "Report breakages" is on (report.ts).
+  const reporter = createReporter(ctx, () => settings.enabled && settings.reportBreakage);
+  const { anchor } = reporter;
 
   // One container for all toasts, so toasts fired together stack instead of overlapping.
   let toastHost: HTMLDivElement | null = null;
@@ -196,6 +201,14 @@ export function createCommon(ctx: ContentScriptContext) {
     { check, observe, immediate = false, onDisable }: FeatureOptions,
   ) {
     let observer: MutationObserver | null = null;
+    // A check that throws is reported (and logged by runCheck).
+    const reported = () =>
+      Promise.resolve()
+        .then(check)
+        .catch((e) => {
+          reporter.error(name, e);
+          throw e;
+        });
     // Invalid: stops without onDisable, so what is on the page stays for the new copy to take over.
     ctx.onInvalidated(() => {
       observer?.disconnect();
@@ -205,12 +218,13 @@ export function createCommon(ctx: ContentScriptContext) {
       if (!isAlive()) return;
       const on = settings.enabled && settings[key];
       if (on && !observer) {
-        observer = observeDom(check, observe, { immediate });
-        runCheck(check);
+        observer = observeDom(reported, observe, { immediate });
+        runCheck(reported);
         log(`${name}: enabled`);
       } else if (!on && observer) {
         observer.disconnect();
         observer = null;
+        reporter.forget(name);
         onDisable?.();
         log(`${name}: disabled`);
       }
@@ -239,6 +253,7 @@ export function createCommon(ctx: ContentScriptContext) {
     randomDelay,
     isVisible,
     feature,
+    anchor,
     matchFoundDialogs,
     isMatchPage,
     joinButton,

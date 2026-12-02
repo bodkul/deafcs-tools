@@ -41,7 +41,7 @@ function restore() {
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
-export function watchStreams({ ctx, feature, t, isAlive }: Common) {
+export function watchStreams({ ctx, feature, anchor, t, isAlive }: Common) {
   let count: number | null = null; // null: not loaded, or the last request failed
   let loadedAt = 0;
   let timer: number | null = null;
@@ -72,6 +72,7 @@ export function watchStreams({ ctx, feature, t, isAlive }: Common) {
       load();
     }
     const link = document.querySelector(WATCH_LINK);
+    anchor('watch-streams', 'watch-link', !!link); // in the menu on every page
     let badge = document.querySelector<HTMLElement>(`[${MARK}]`);
     if (!link || !count) return badge?.remove();
     ensureTailwind();

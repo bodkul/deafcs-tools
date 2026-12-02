@@ -17,6 +17,27 @@ export const UPDATE_CHECK_MS = 24 * 60 * 60_000;
 // (a failed request is retried on the feature's own schedule).
 export const FETCH_TIMEOUT_MS = 15_000;
 
+// Firefox (140+): breakage reports are the manifest's optional data collection
+// "technicalAndInteraction" (wxt.config.ts), granted by the user when they turn the switch on.
+// The background keeps the switch in step with it (granted or taken back in about:addons).
+export const REPORT_PERMISSION = { data_collection: ['technicalAndInteraction'] } as unknown as Parameters<
+  typeof browser.permissions.request
+>[0];
+
+export const isReportPermission = (permissions: unknown) =>
+  !!(permissions as { data_collection?: string[] } | undefined)?.data_collection?.includes('technicalAndInteraction');
+
+/** Firefox: asks for the data collection of breakage reports; true when granted. */
+export async function requestReportPermission() {
+  try {
+    return await browser.permissions.request(REPORT_PERMISSION);
+  } catch (e) {
+    // A Firefox without data collection permissions (before 140): nothing to ask.
+    warn('data collection permission not requested', (e as Error).message);
+    return true;
+  }
+}
+
 // Store listings. Manual installs are pointed there: store builds update themselves.
 export const STORE = import.meta.env.FIREFOX
   ? { name: 'Firefox Add-ons', url: 'https://addons.mozilla.org/firefox/addon/deafcs-tools/' }

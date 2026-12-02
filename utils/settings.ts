@@ -18,6 +18,9 @@ export const DEFAULTS = {
   statsTimer: true,
   matchStats: true,
   matchStatsDetails: false, // matches, ELO, maps and roles under the four numbers on the pick cards, not only on hover
+  // Breakage reports to api.csdeaf.com (entrypoints/deafcs.content/report.ts): on in Chrome; in Firefox off, since
+  // they need the optional data collection permission, asked for when the user turns them on.
+  reportBreakage: !import.meta.env.FIREFOX,
   updateLatest: '',
   updateCheckedAt: 0,
 };

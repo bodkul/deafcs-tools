@@ -36,6 +36,9 @@ export const en = {
   bo1HeaderDesc: 'In a Bo1 match, the map goes behind the header instead of a card of its own',
   statsTimer: 'Stats Timer in the Header',
   statsTimerDesc: 'After the match, "Stats ready in" goes into the match header instead of a card of its own',
+  reportBreakage: 'Report breakages',
+  reportBreakageDesc:
+    'Tells us when a feature breaks after a deafcs.net update: which one, the page type, the version and the site language. Nothing about you',
   statsNoMatches: 'No {{queue}} matches yet',
   statsMatches_one: '{{count}} match',
   statsMatches_other: '{{count}} matches',

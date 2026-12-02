@@ -30,7 +30,7 @@ import {
 import { FlagBr, FlagEs, FlagGb, FlagRu, FlagUa } from '@/components/flags';
 import { cn } from 'cn';
 import { clamp, DEFAULTS, LIMITS, loadSettings, saveSettings, type Settings, watchSettings } from '@/utils/settings';
-import { checkUpdate, isNewer, isManualInstall, STORE, UPDATE_CHECK_MS } from '@/utils/shared';
+import { checkUpdate, isNewer, isManualInstall, requestReportPermission, STORE, UPDATE_CHECK_MS } from '@/utils/shared';
 import { resolveLang, translate, type Lang, type StringKey } from '@/utils/i18n';
 import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
@@ -111,6 +111,12 @@ export default function App() {
     saveSettings(values);
   };
   const toggle = (key: SwitchKey | 'matchStatsDetails' | 'enabled') => (checked: boolean) => set({ [key]: checked });
+  // Firefox asks for the data collection permission first (and may close the popup to ask: the
+  // background then turns the switch on, see background.ts).
+  const toggleReports = async (checked: boolean) => {
+    if (checked && import.meta.env.FIREFOX && !(await requestReportPermission())) return;
+    set({ reportBreakage: checked });
+  };
   // Clamped: values saved before the range changed may lie outside it.
   const delay = clamp('autoReadyDelaySec', state.autoReadyDelaySec);
   const onOff = (on: boolean) => t(on ? 'stateOn' : 'stateOff');
@@ -224,6 +230,12 @@ export default function App() {
             />
           </div>
           {RELEASE && <WhatsNew t={t} lang={lang} />}
+          <SettingCard
+            title={t('reportBreakage')}
+            desc={t('reportBreakageDesc')}
+            checked={state.reportBreakage}
+            onChange={toggleReports}
+          />
         </div>
       );
   }
@@ -376,7 +388,7 @@ function SettingCard(props: { title: string; desc: string; checked: boolean; onC
     <Item variant="outline" render={<Label />} className="cursor-pointer hover:bg-muted/50">
       <ItemContent>
         <ItemTitle>{title}</ItemTitle>
-        <ItemDescription>{desc}</ItemDescription>
+        <ItemDescription className="line-clamp-none">{desc}</ItemDescription>
       </ItemContent>
       <ItemActions>
         <Switch checked={checked} onCheckedChange={onChange} />

@@ -6,6 +6,7 @@ import { createForms, type Queue } from './api';
 import { CSS, DETAILS, MARK, STYLE_ID } from './css';
 import {
   boardCells,
+  HEADER_FACTS,
   idsIn,
   MIDDLE,
   matchQueue,
@@ -40,7 +41,7 @@ function restore() {
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
-export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common) {
+export function matchStats({ ctx, feature, anchor, t, isMatchPage, onSettings }: Common) {
   const { formOf, load } = createForms();
   const { renderForm, renderTeamSummary } = createRender(t);
   const { renderVeto } = createVeto(t);
@@ -139,6 +140,10 @@ export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common)
   function check() {
     if (!isMatchPage()) return restore();
     const queue = matchQueue();
+    // Every match page has the header facts, and they name a queue the stats know.
+    const facts = !!document.querySelector(HEADER_FACTS);
+    anchor('match-stats', 'header-facts', facts);
+    anchor('match-stats', 'queue', !facts || !!queue);
     const picking = document.querySelector(PICK_CARD);
     const veto = document.querySelector(VETO_MAP);
     const board = boardCells();

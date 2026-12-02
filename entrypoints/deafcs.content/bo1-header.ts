@@ -103,11 +103,12 @@ function isBestOf1() {
   return n === undefined || n === '1';
 }
 
-export function bo1Header({ ctx, feature, isMatchPage }: Common) {
+export function bo1Header({ ctx, feature, anchor, isMatchPage }: Common) {
   let open = false; // the rewards card shown over the page
 
   function check() {
     const box = document.querySelector(HEADER_BOX);
+    if (isMatchPage()) anchor('bo1-header', 'header-box', !!box); // on every match page
     const posters = [...document.querySelectorAll(MAP_POSTER)].filter((p) => p.querySelector(POSTER_IMG));
     if (!isMatchPage() || !box || posters.length !== 1 || !isBestOf1()) {
       open = false;

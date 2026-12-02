@@ -1,6 +1,6 @@
 # DeafCS Tools Privacy Policy
 
-Effective: November 20, 2026 · [Русская версия ниже](#политика-конфиденциальности-deafcs-tools)
+Effective: December 2, 2026 · [Русская версия ниже](#политика-конфиденциальности-deafcs-tools)
 
 DeafCS Tools is a browser extension for players of [deafcs.net](https://deafcs.net). This policy explains what data
 it handles and where that data goes.
@@ -10,6 +10,8 @@ it handles and where that data goes.
 - Almost everything stays in your browser.
 - One feature, Player & Map Stats, sends the Steam IDs of the players in your match to our server,
   api.csdeaf.com, to show their recent stats. You can turn it off in the extension's popup.
+- "Report breakages" (on by default in Chrome, off in Firefox) tells our server when one of the extension's features
+  stops working on deafcs.net: which feature and what broke, never anything about you. You can turn it off in the popup.
 - No analytics, no ads, no tracking. We don't sell or share data with anyone.
 
 ## Data that stays in your browser
@@ -51,6 +53,19 @@ the Steam IDs it receives in its logs or database.
 
 To stop sending this data, turn off Player & Map Stats in the popup.
 
+**Report breakages** (on by default in Chrome; in Firefox off by default, and it asks for your permission). When it is on and a feature stops
+working on deafcs.net (an element it needs is gone after a site update, or its code fails), the extension sends to
+`https://api.csdeaf.com`:
+
+- which feature and what broke: the name of the missing element (like `header-facts`) or the error message, with any
+  long numbers removed;
+- the kind of page (match page, player page or other), never its address;
+- the extension's version, your browser (Chrome or Firefox) and the language deafcs.net is shown in.
+
+Each such report is sent at most once a day. The server only counts how many times each one came in per day and keeps
+the counts for 90 days. It doesn't store your IP address or anything that could tell you apart from other players.
+Turn "Report breakages" off in the popup to stop sending them.
+
 ## Update check (manual installs only)
 
 If you installed the extension by hand from GitHub (not from the Chrome Web Store or Firefox Add-ons), it checks
@@ -67,7 +82,7 @@ If this policy changes, the new version will be published here with a new date. 
 
 # Политика конфиденциальности DeafCS Tools
 
-Действует с: 20 ноября 2026 г.
+Действует с: 2 декабря 2026 г.
 
 DeafCS Tools — расширение браузера для игроков [deafcs.net](https://deafcs.net). Здесь описано, какие данные оно
 обрабатывает и куда они попадают.
@@ -77,6 +92,9 @@ DeafCS Tools — расширение браузера для игроков [de
 - Почти всё остаётся в вашем браузере.
 - Только функция «Статистика игроков и карт» отправляет Steam ID игроков вашего матча на наш сервер
   api.csdeaf.com, чтобы показать их недавнюю статистику. Её можно выключить в попапе расширения.
+- «Сообщать о поломках» (в Chrome по умолчанию включено, в Firefox выключено) сообщает нашему серверу, когда какая-то
+  функция расширения перестаёт работать на deafcs.net: какая и что сломалось, но ничего о вас. Это можно выключить в
+  попапе.
 - Никакой аналитики, рекламы и слежки. Мы не продаём данные и никому их не передаём.
 
 ## Что остаётся в браузере
@@ -116,6 +134,19 @@ deafcs.net, cookies и пароли.
 Steam ID ни в логи, ни в базу данных.
 
 Чтобы эти данные не отправлялись, выключите «Статистику игроков и карт» в попапе.
+
+**«Сообщать о поломках»** (в Chrome по умолчанию включено; в Firefox по умолчанию выключено и спрашивает разрешение). Когда эта настройка включена
+и какая-то функция перестаёт работать на deafcs.net (нужный ей элемент пропал после обновления сайта или её код выдал
+ошибку), расширение отправляет на `https://api.csdeaf.com`:
+
+- какая функция и что сломалось: название пропавшего элемента (например, `header-facts`) или текст ошибки, из которого
+  убраны длинные числа;
+- тип страницы (страница матча, игрока или другая), но не её адрес;
+- версию расширения, ваш браузер (Chrome или Firefox) и язык, на котором открыт deafcs.net.
+
+Каждый такой отчёт отправляется не чаще раза в сутки. Сервер только считает, сколько раз за день пришёл каждый отчёт,
+и хранит эти числа 90 дней. Он не сохраняет ваш IP-адрес и ничего, что отличало бы вас от других игроков. Чтобы
+отчёты не отправлялись, выключите «Сообщать о поломках» в попапе.
 
 ## Проверка обновлений (только ручная установка)
 
