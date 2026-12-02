@@ -19,6 +19,8 @@ export const ru: SlavicMessages = {
   settings: 'Настройки',
   language: 'Язык',
   dismiss: 'Скрыть',
+  signInHint: 'Войдите на csdeaf.com',
+  signInHintDesc: 'Если не трудно: войдите через FACEIT, так вы попадёте в рейтинг глухих игроков',
   autoReady: 'Авто-принятие матча',
   autoReadyDesc: 'Сам нажимает READY, когда матч найден',
   delay: 'Задержка перед принятием',

@@ -19,6 +19,8 @@ export const es: RomanceMessages = {
   settings: 'Ajustes',
   language: 'Idioma',
   dismiss: 'Ocultar',
+  signInHint: 'Inicia sesión en csdeaf.com',
+  signInHintDesc: 'Si no es molestia: inicia sesión con FACEIT y entrarás en la clasificación de jugadores sordos',
   autoReady: 'Aceptar partida',
   autoReadyDesc: 'Pulsa READY cuando se encuentra la partida',
   delay: 'Retraso antes de aceptar',

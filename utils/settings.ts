@@ -26,6 +26,8 @@ export const DEFAULTS = {
   // The release whose "What's new" the popup last showed or had hidden: the row on its home page
   // shows until then. Fresh installs start on their own version (background.ts): nothing new to them.
   lastSeenVersion: '',
+  // The popup's "Sign in on csdeaf.com" row: hidden once its link or ✕ is clicked.
+  signInHintHidden: false,
 };
 
 export type Settings = typeof DEFAULTS;

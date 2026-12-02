@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   Globe,
+  LogIn,
   PanelsTopLeft,
   Power,
   Server,
@@ -66,6 +67,8 @@ const SECTION_FEATURES = {
 const [DELAY_MIN, DELAY_MAX] = LIMITS.autoReadyDelaySec;
 const VERSION = browser.runtime.getManifest().version;
 const SITE_URL = 'https://csdeaf.com/tools';
+// csdeaf's sign-in (FACEIT), back to its home page after.
+const SIGN_IN_URL = 'https://csdeaf.com/api/auth/login?returnUrl=%2F';
 
 // The newest release this build has (dev builds: the newest one, to see it before the version bump).
 const RELEASE = RELEASES.find((r) => import.meta.env.DEV || !isNewer(r.version, VERSION));
@@ -276,6 +279,7 @@ export default function App() {
             />
           </div>
           {unseen && <WhatsNewRow t={t} onOpen={openWhatsNew} onDismiss={seen} />}
+          {!state.signInHintHidden && <SignInRow t={t} onHide={() => set({ signInHintHidden: true })} />}
         </div>
       );
   }
@@ -479,6 +483,35 @@ function WhatsNewRow({ t, onOpen, onDismiss }: { t: T; onOpen: () => void; onDis
       <Button variant="ghost" size="icon-xs" aria-label={t('dismiss')} title={t('dismiss')} onClick={onDismiss}>
         <X />
       </Button>
+    </Item>
+  );
+}
+
+// Under the sections, until its link or ✕ is clicked: a request to sign in on csdeaf.com, which
+// adds the player to its roster (the leaderboard). The popup can't tell if they already have.
+function SignInRow({ t, onHide }: { t: T; onHide: () => void }) {
+  return (
+    <Item variant="outline" size="sm" className="flex-nowrap">
+      <ItemMedia variant="icon">
+        <LogIn />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ItemTitle>{t('signInHint')}</ItemTitle>
+        <ItemDescription className="line-clamp-none">{t('signInHintDesc')}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button
+          size="xs"
+          nativeButton={false}
+          render={<a href={SIGN_IN_URL} target="_blank" rel="noreferrer" onClick={onHide} />}
+        >
+          FACEIT
+          <ExternalLink />
+        </Button>
+        <Button variant="ghost" size="icon-xs" aria-label={t('dismiss')} title={t('dismiss')} onClick={onHide}>
+          <X />
+        </Button>
+      </ItemActions>
     </Item>
   );
 }

@@ -17,6 +17,8 @@ export const en = {
   settings: 'Settings',
   language: 'Language',
   dismiss: 'Hide',
+  signInHint: 'Sign in on csdeaf.com',
+  signInHintDesc: "If it's no trouble: sign in with FACEIT, it puts you on the deaf players' leaderboard",
   autoReady: 'Auto-Ready',
   autoReadyDesc: "Accepts the match when it's found",
   delay: 'Delay before accepting',
