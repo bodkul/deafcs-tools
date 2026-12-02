@@ -9,13 +9,16 @@ import {
   PanelsTopLeft,
   Power,
   Server,
+  Settings as SettingsIcon,
+  Sparkles,
   Users,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -34,8 +37,9 @@ import { checkUpdate, isNewer, isManualInstall, requestReportPermission, STORE, 
 import { resolveLang, translate, type Lang, type StringKey } from '@/utils/i18n';
 import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
-// The popup: a home page (quick switches, the sections, what's new) and one page per section,
-// opened from its tile and left with Back.
+// The popup: a home page (the sections and, after an update, a "What's new" row), one page per
+// section opened from its tile, Settings behind the gear and What's new behind the version badge;
+// each left with Back.
 type SwitchKey =
   | 'autoReady'
   | 'copyServerIp'
@@ -47,7 +51,7 @@ type SwitchKey =
   | 'watchStreams'
   | 'queueBadges'
   | 'statsTimer';
-type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'interface';
+type Page = 'home' | 'matchmaking' | 'stats' | 'server' | 'interface' | 'settings' | 'whatsNew';
 
 // Sections by what they are for, in the order a match goes: matchmaking (queue, accept), the
 // match (stats, server); then the interface: what changes how the site looks, not what it does
@@ -123,6 +127,18 @@ export default function App() {
   const countOn = (keys: readonly SwitchKey[]) =>
     t('stateCount', { on: keys.filter((k) => state[k]).length, total: keys.length });
 
+  // The release the "What's new" row is for, until it is opened or hidden; then only the dot on
+  // the version badge is gone too, and the badge still opens it.
+  const unseen = !!RELEASE && state.lastSeenVersion !== RELEASE.version;
+  const seen = () => {
+    if (unseen) set({ lastSeenVersion: RELEASE!.version });
+  };
+  const openWhatsNew = () => {
+    seen();
+    setPage('whatsNew');
+  };
+  const home = () => setPage('home');
+
   const featureCard = (key: SwitchKey) => (
     <SettingCard
       key={key}
@@ -137,7 +153,7 @@ export default function App() {
   switch (page) {
     case 'matchmaking':
       content = (
-        <SubPage title={t('sectionMatchmaking')} onBack={() => setPage('home')} t={t}>
+        <SubPage title={t('sectionMatchmaking')} onBack={home} t={t}>
           {featureCard('autoReady')}
           {/* Auto-Ready's delay, right under it; dimmed while Auto-Ready is off. */}
           <Card size="sm" className={cn(!state.autoReady && 'opacity-50')}>
@@ -167,13 +183,7 @@ export default function App() {
       break;
     case 'stats':
       content = (
-        <SubPage
-          title={t('matchStats')}
-          onBack={() => setPage('home')}
-          t={t}
-          checked={state.matchStats}
-          onChange={toggle('matchStats')}
-        >
+        <SubPage title={t('matchStats')} onBack={home} t={t} checked={state.matchStats} onChange={toggle('matchStats')}>
           <p className="text-sm text-muted-foreground">{t('matchStatsDesc')}</p>
           <div className={cn('grid gap-2', !state.matchStats && 'pointer-events-none opacity-45')}>
             <SettingCard
@@ -188,15 +198,51 @@ export default function App() {
       break;
     case 'interface':
       content = (
-        <SubPage title={t('sectionInterface')} onBack={() => setPage('home')} t={t}>
+        <SubPage title={t('sectionInterface')} onBack={home} t={t}>
           {SECTION_FEATURES.interface.map(featureCard)}
         </SubPage>
       );
       break;
     case 'server':
       content = (
-        <SubPage title={t('sectionServer')} onBack={() => setPage('home')} t={t}>
+        <SubPage title={t('sectionServer')} onBack={home} t={t}>
           {SECTION_FEATURES.server.map(featureCard)}
+        </SubPage>
+      );
+      break;
+    case 'settings':
+      content = (
+        <SubPage title={t('settings')} onBack={home} t={t}>
+          <LanguageRow lang={lang} t={t} onChange={(value) => set({ lang: value })} />
+          <SettingCard
+            title={t('reportBreakage')}
+            desc={t('reportBreakageDesc')}
+            checked={state.reportBreakage}
+            onChange={toggleReports}
+          />
+          <Item
+            variant="outline"
+            size="sm"
+            render={<a href={SITE_URL} target="_blank" rel="noreferrer" />}
+            className="hover:bg-muted/50"
+          >
+            <ItemMedia variant="icon">
+              <Globe />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>csdeaf.com</ItemTitle>
+            </ItemContent>
+            <ItemActions>
+              <ExternalLink className="size-4 text-muted-foreground" />
+            </ItemActions>
+          </Item>
+        </SubPage>
+      );
+      break;
+    case 'whatsNew':
+      content = (
+        <SubPage title={t('whatsNew', { version: RELEASE?.version ?? VERSION })} onBack={home} t={t}>
+          {RELEASE && <WhatsNew t={t} lang={lang} />}
         </SubPage>
       );
       break;
@@ -207,7 +253,7 @@ export default function App() {
             <Tile
               icon={Users}
               title={t('sectionMatchmaking')}
-              sub={state.autoReady ? t('tileAutoReadyOn', { n: delay }) : countOn(SECTION_FEATURES.matchmaking)}
+              sub={countOn(SECTION_FEATURES.matchmaking)}
               onOpen={() => setPage('matchmaking')}
             />
             <Tile
@@ -229,20 +275,21 @@ export default function App() {
               onOpen={() => setPage('interface')}
             />
           </div>
-          {RELEASE && <WhatsNew t={t} lang={lang} />}
-          <SettingCard
-            title={t('reportBreakage')}
-            desc={t('reportBreakageDesc')}
-            checked={state.reportBreakage}
-            onChange={toggleReports}
-          />
+          {unseen && <WhatsNewRow t={t} onOpen={openWhatsNew} onDismiss={seen} />}
         </div>
       );
   }
 
   return (
     <>
-      <Header state={state} lang={lang} t={t} set={set} />
+      <Header
+        state={state}
+        t={t}
+        set={set}
+        unseen={unseen}
+        onWhatsNew={openWhatsNew}
+        onSettings={() => setPage('settings')}
+      />
       {manual && <StoreBanner t={t} latest={state.updateLatest} />}
       {/* Off: everything keeps its state and can still be changed, dimmed. */}
       <main className={cn('transition-opacity', !state.enabled && 'opacity-45')}>{content}</main>
@@ -250,16 +297,28 @@ export default function App() {
   );
 }
 
-function Header(props: { state: Settings; lang: Lang; t: T; set: (v: Partial<Settings>) => void }) {
-  const { state, lang, t, set } = props;
-  const CurrentFlag = LANGUAGES.find((language) => language.code === lang)!.flag;
+function Header(props: {
+  state: Settings;
+  t: T;
+  set: (v: Partial<Settings>) => void;
+  unseen: boolean;
+  onWhatsNew: () => void;
+  onSettings: () => void;
+}) {
+  const { state, t, set, unseen, onWhatsNew, onSettings } = props;
   return (
     <header className="flex items-center gap-2 border-b px-3 py-2.5">
       <img className="size-8 shrink-0 rounded-lg" src="/icon/48.png" alt="" />
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <h1 className="truncate text-base font-semibold">DeafCS Tools</h1>
-        <Badge variant="outline" className="tabular-nums">
+        {/* Opens What's new; the dot: a release whose What's new hasn't been opened or hidden. */}
+        <Badge
+          variant="outline"
+          className="relative cursor-pointer tabular-nums hover:bg-muted"
+          render={<button type="button" onClick={onWhatsNew} title={t('whatsNew', { version: VERSION })} />}
+        >
           v{VERSION}
+          {unseen && <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary" />}
         </Badge>
       </div>
       <Button
@@ -272,33 +331,40 @@ function Header(props: { state: Settings; lang: Lang; t: T; set: (v: Partial<Set
       >
         <Power />
       </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger aria-label="Language" render={<Button variant="outline" size="icon-sm" />}>
-          <CurrentFlag className="h-3.5 w-5" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-40">
-          <DropdownMenuRadioGroup value={lang} onValueChange={(value) => set({ lang: value as Lang })}>
-            {LANGUAGES.map(({ code, name, flag: Flag }) => (
-              <DropdownMenuRadioItem key={code} value={code} className="gap-2.5">
-                <Flag />
-                {name}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {/* Not "Site": that is the section of deafcs.net features. */}
-      <Button
-        variant="outline"
-        size="icon-sm"
-        nativeButton={false}
-        render={<a href={SITE_URL} target="_blank" rel="noreferrer" />}
-        aria-label="csdeaf.com"
-        title="csdeaf.com"
-      >
-        <Globe />
+      <Button variant="outline" size="icon-sm" aria-label={t('settings')} title={t('settings')} onClick={onSettings}>
+        <SettingsIcon />
       </Button>
     </header>
+  );
+}
+
+// Settings: the language, picked once, so not in the header.
+function LanguageRow({ lang, t, onChange }: { lang: Lang; t: T; onChange: (lang: Lang) => void }) {
+  const current = LANGUAGES.find((language) => language.code === lang)!;
+  return (
+    <Item variant="outline" size="sm">
+      <ItemContent>
+        <ItemTitle>{t('language')}</ItemTitle>
+      </ItemContent>
+      <ItemActions>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="gap-2" />}>
+            <current.flag className="h-3.5 w-5" />
+            {current.name}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-40">
+            <DropdownMenuRadioGroup value={lang} onValueChange={(value) => onChange(value as Lang)}>
+              {LANGUAGES.map(({ code, name, flag: Flag }) => (
+                <DropdownMenuRadioItem key={code} value={code} className="gap-2.5">
+                  <Flag />
+                  {name}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </ItemActions>
+    </Item>
   );
 }
 
@@ -397,38 +463,47 @@ function SettingCard(props: { title: string; desc: string; checked: boolean; onC
   );
 }
 
+// After an update, under the sections: one line that opens What's new, and ✕ to hide it.
+function WhatsNewRow({ t, onOpen, onDismiss }: { t: T; onOpen: () => void; onDismiss: () => void }) {
+  return (
+    <Item variant="muted" size="xs" className="flex-nowrap">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-sm font-medium"
+      >
+        <Sparkles className="size-4 shrink-0 text-primary" />
+        <span className="truncate">{t('whatsNew', { version: RELEASE!.version })}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+      <Button variant="ghost" size="icon-xs" aria-label={t('dismiss')} title={t('dismiss')} onClick={onDismiss}>
+        <X />
+      </Button>
+    </Item>
+  );
+}
+
 // The newest release's highlights, with a link to the full changelog on csdeaf.com.
 function WhatsNew({ t, lang }: { t: T; lang: Lang }) {
   const release = RELEASE!;
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>{release.title[lang]}</CardTitle>
-        <CardAction>
-          <Badge variant="secondary" className="tabular-nums">
-            {release.version}
-          </Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <ul className="flex list-disc flex-col gap-1 pl-4 text-muted-foreground">
-          {release.items[lang].map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </CardContent>
-      <CardFooter>
-        <Button
-          variant="link"
-          size="sm"
-          className="px-0"
-          nativeButton={false}
-          render={<a href={CHANGELOG_URL} target="_blank" rel="noreferrer" />}
-        >
-          {t('allUpdates')}
-          <ExternalLink />
-        </Button>
-      </CardFooter>
-    </Card>
+    <>
+      <p className="font-medium">{release.title[lang]}</p>
+      <ul className="flex list-disc flex-col gap-1 pl-4 text-sm text-muted-foreground">
+        {release.items[lang].map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <Button
+        variant="link"
+        size="sm"
+        className="self-start px-0"
+        nativeButton={false}
+        render={<a href={CHANGELOG_URL} target="_blank" rel="noreferrer" />}
+      >
+        {t('allUpdates')}
+        <ExternalLink />
+      </Button>
+    </>
   );
 }

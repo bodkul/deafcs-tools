@@ -28,7 +28,8 @@ async function injectIntoOpenTabs() {
 export default defineBackground(() => {
   log('service worker loaded');
 
-  browser.runtime.onInstalled.addListener(async () => {
+  browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    if (reason === 'install') await saveSettings({ lastSeenVersion: browser.runtime.getManifest().version });
     if (!import.meta.env.FIREFOX) await injectIntoOpenTabs();
     await checkUpdate();
   });

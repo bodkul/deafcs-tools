@@ -12,11 +12,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('translate', () => {
   it('fills {{vars}}', () => {
-    expect(translate('en', 'stateCount', { on: 2, total: 5 })).toBe('2 of 5 on');
+    expect(translate('en', 'stateCount', { on: 2, total: 5 })).toBe('2/5');
   });
 
   it('leaves unknown {{vars}} in place', () => {
-    expect(translate('en', 'stateCount', { on: 1 })).toBe('1 of {{total}} on');
+    expect(translate('en', 'stateCount', { on: 1 })).toBe('1/{{total}}');
   });
 
   it('picks English plural forms', () => {
