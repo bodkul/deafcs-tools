@@ -12,6 +12,63 @@ export const CHANGELOG_URL = 'https://csdeaf.com/changelog?product=deafcs-tools'
 
 export const RELEASES: Release[] = [
   {
+    version: '1.6.0',
+    title: {
+      en: 'Match header and menu badges',
+      ru: 'Шапка матча и значки в меню',
+      uk: 'Шапка матчу й значки в меню',
+      es: 'Cabecera del partido e insignias del menú',
+      pt: 'Cabeçalho da partida e selos no menu',
+    },
+    items: {
+      en: [
+        'New Interface section: how the site looks',
+        'Bo1 map and the stats timer in the match header',
+        'Queues in the Menu: players queued in each mode',
+        'Streams on Watch: live Twitch streams in the menu',
+        'Stats: a tile per map, fits the narrow cards',
+        'Report breakages: tells us when a feature breaks; in Settings',
+        'Sign in on csdeaf.com to get on the leaderboard',
+      ],
+      ru: [
+        'Новый раздел «Интерфейс»: как выглядит сайт',
+        'Карта Bo1 и таймер статистики в шапке матча',
+        'Очереди в меню: сколько игроков в поиске в каждом режиме',
+        'Стримы на Watch: сколько стримов на Twitch сейчас',
+        'Статистика: плитка на каждую карту, влезает в узкие карточки',
+        '«Сообщать о поломках»: какая функция сломалась; в настройках',
+        'Войдите на csdeaf.com, чтобы попасть в рейтинг',
+      ],
+      uk: [
+        'Новий розділ «Інтерфейс»: як виглядає сайт',
+        'Карта Bo1 і таймер статистики в шапці матчу',
+        'Черги в меню: скільки гравців у пошуку в кожному режимі',
+        'Стріми на Watch: скільки стрімів на Twitch зараз',
+        'Статистика: плитка на кожну карту, вміщується у вузькі картки',
+        '«Повідомляти про поломки»: яка функція зламалася; у налаштуваннях',
+        'Увійдіть на csdeaf.com, щоб потрапити до рейтингу',
+      ],
+      es: [
+        'Nueva sección Interfaz: cómo se ve el sitio',
+        'Mapa Bo1 y temporizador de stats en la cabecera',
+        'Colas en el menú: jugadores en cola por modo',
+        'Streams en Watch: streams de Twitch en vivo en el menú',
+        'Estadísticas: una ficha por mapa, caben en tarjetas estrechas',
+        'Informar de fallos: nos dice qué función falla; en Ajustes',
+        'Inicia sesión en csdeaf.com para entrar en la clasificación',
+      ],
+      pt: [
+        'Nova seção Interface: como o site aparece',
+        'Mapa Bo1 e timer de stats no cabeçalho',
+        'Filas no menu: jogadores na fila por modo',
+        'Streams no Watch: streams da Twitch ao vivo no menu',
+        'Estatísticas: um bloco por mapa, cabem em cartões estreitos',
+        'Relatar falhas: avisa qual recurso quebrou; em Configurações',
+        'Entre no csdeaf.com para aparecer no ranking',
+      ],
+    },
+  },
+  {
     version: '1.5.0',
     title: {
       en: 'Stats after the match, maps and roles',

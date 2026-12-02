@@ -1,0 +1,10 @@
+• New Interface section in the popup, for what changes how deafcs.net looks; Hide Cancelled Matches is there now.
+• Bo1 Map in the Header: in a Bo1 match, the map goes behind the match header instead of a card of its own, and your match rewards go to a button in the header.
+• Stats Timer in the Header: after the match, "Stats ready in" goes into the match header, and the scoreboard gets the whole width.
+• Queues in the Menu: a badge per matchmaking mode on Play, with the players queued in it.
+• Streams on Watch: how many players stream on Twitch now, on Watch in the menu.
+• Player & Map Stats: a tile per map of the veto pool, so maps and roles fit the free players' narrow cards.
+• A tidier popup: Settings behind the gear, and a "What's new" line after an update.
+• Sign in on csdeaf.com: a line in the popup invites you to, to get on the deaf players' leaderboard; hide it with ✕.
+• Report breakages (off by default, in Settings): when a feature stops working after a deafcs.net update, the extension can tell us which one and what broke, with nothing about you. In Firefox it asks for the optional technical data permission.
+• Lighter and steadier: a smaller content script, requests give up after 15 seconds, and an updated extension no longer leaves its old copy running.
