@@ -1,4 +1,5 @@
-import { clamp, DEFAULTS, log } from '@/utils/shared';
+import { clamp, DEFAULTS } from '@/utils/settings';
+import { log } from '@/utils/shared';
 import type { Common } from './common';
 
 const READY_BUTTON_SELECTOR = 'button.tac-amber-cta';

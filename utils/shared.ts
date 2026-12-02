@@ -1,4 +1,5 @@
 // Used by the background, the popup and the content script.
+import { saveSettings } from './settings';
 
 // Every log line carries this prefix so the console can be filtered by it.
 export const LOG_PREFIX = '[deafcs-tools]';
@@ -6,30 +7,6 @@ export const LOG_PREFIX = '[deafcs-tools]';
 export const log = console.log.bind(console, LOG_PREFIX);
 export const warn = console.warn.bind(console, LOG_PREFIX);
 export const error = console.error.bind(console, LOG_PREFIX);
-
-export const DEFAULTS = {
-  lang: 'auto' as string,
-  enabled: true, // the popup's power button: off stops every feature and keeps their own switches
-  autoReady: true,
-  autoReadyDelaySec: 5,
-  copyServerIp: true,
-  autoJoinServer: false,
-  queueDots: true,
-  watchStreams: true,
-  queueBadges: true,
-  hideCancelled: true,
-  bo1Header: true,
-  statsTimer: true,
-  matchStats: true,
-  matchStatsDetails: false, // matches, ELO, maps and roles under the four numbers on the pick cards, not only on hover
-  updateLatest: '',
-  updateCheckedAt: 0,
-};
-
-export type Settings = typeof DEFAULTS;
-export type SettingKey = keyof Settings;
-
-export const isSettingKey = (key: string): key is SettingKey => key in DEFAULTS;
 
 // Unpacked installs don't auto-update, so the extension compares itself with the version on GitHub.
 // package.json is where the version lives since the WXT migration.
@@ -64,7 +41,7 @@ export async function checkUpdate() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { version } = await res.json();
     log('latest version on GitHub:', version);
-    await browser.storage.local.set({ updateLatest: version, updateCheckedAt: Date.now() });
+    await saveSettings({ updateLatest: version, updateCheckedAt: Date.now() });
   } catch (e) {
     warn('update check failed', (e as Error).message);
   }
@@ -79,17 +56,4 @@ export function isNewer(a: unknown, b: unknown) {
     if (diff) return diff > 0;
   }
   return false;
-}
-
-// Allowed [min, max] for numeric settings; the popup and content script clamp to these.
-export const LIMITS = {
-  autoReadyDelaySec: [1, 10],
-} satisfies Partial<Record<SettingKey, [number, number]>>;
-
-// Rounds and clamps a numeric setting; falls back to the default for non-numbers.
-export function clamp(key: keyof typeof LIMITS, value: unknown): number {
-  const [min, max] = LIMITS[key] as [number, number];
-  const n = Math.round(Number(value));
-  if (value === '' || value == null || !Number.isFinite(n)) return DEFAULTS[key];
-  return Math.min(Math.max(n, min), max);
 }

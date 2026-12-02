@@ -1,7 +1,8 @@
 // Shared helpers for the feature modules, created once per content script run.
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { translate, type StringKey } from '@/utils/i18n';
-import { DEFAULTS, error, isSettingKey, log, type Settings } from '@/utils/shared';
+import { DEFAULTS, loadSettings, type Settings, watchSettings } from '@/utils/settings';
+import { error, log } from '@/utils/shared';
 
 type SettingsListener = (settings: Settings, changedKeys: string[]) => void;
 
@@ -85,8 +86,7 @@ export function createCommon(ctx: ContentScriptContext) {
     }
   }
 
-  browser.storage.local
-    .get(DEFAULTS)
+  loadSettings()
     .then((stored) => {
       Object.assign(settings, stored);
       loaded = true;
@@ -94,14 +94,14 @@ export function createCommon(ctx: ContentScriptContext) {
     })
     .catch((e) => error('failed to load settings', e));
 
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !isAlive()) return;
-    // Only settings: other keys (e.g. Auto Join's "autoJoinLast") are internal state.
-    const keys = Object.keys(changes).filter(isSettingKey);
-    if (!keys.length) return;
-    for (const key of keys) (settings as Record<string, unknown>)[key] = changes[key]!.newValue ?? DEFAULTS[key];
-    if (loaded) notify(keys);
+  // Changes from the popup and other tabs. Other keys (e.g. Auto Join's "autoJoinLast") are
+  // internal state, not watched.
+  const unwatch = watchSettings((key, value) => {
+    if (!isAlive()) return;
+    settings[key] = value;
+    if (loaded) notify([key]);
   });
+  ctx.onInvalidated(unwatch);
 
   // Called once settings are loaded and again on every change.
   function onSettings(fn: SettingsListener) {

@@ -29,18 +29,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { FlagBr, FlagEs, FlagGb, FlagRu, FlagUa } from '@/components/flags';
 import { cn } from 'cn';
-import {
-  checkUpdate,
-  clamp,
-  DEFAULTS,
-  isNewer,
-  isManualInstall,
-  isSettingKey,
-  LIMITS,
-  STORE,
-  UPDATE_CHECK_MS,
-  type Settings,
-} from '@/utils/shared';
+import { clamp, DEFAULTS, LIMITS, loadSettings, saveSettings, type Settings, watchSettings } from '@/utils/settings';
+import { checkUpdate, isNewer, isManualInstall, STORE, UPDATE_CHECK_MS } from '@/utils/shared';
 import { resolveLang, translate, type Lang, type StringKey } from '@/utils/i18n';
 import { CHANGELOG_URL, RELEASES } from '@/utils/whats-new';
 
@@ -93,27 +83,17 @@ export default function App() {
   const [page, setPage] = useState<Page>('home');
 
   useEffect(() => {
-    const onChanged = (changes: Record<string, { newValue?: unknown }>, area: string) => {
-      if (area !== 'local') return;
-      setState((prev) => {
-        const next = { ...(prev ?? DEFAULTS) } as Record<string, unknown>;
-        for (const [key, { newValue }] of Object.entries(changes)) {
-          if (isSettingKey(key)) next[key] = newValue ?? DEFAULTS[key];
-        }
-        return next as Settings;
-      });
-    };
-    browser.storage.onChanged.addListener(onChanged);
+    const unwatch = watchSettings((key, value) => setState((prev) => ({ ...(prev ?? DEFAULTS), [key]: value })));
 
     // `pnpm dev` builds are loaded by hand too, but by the developer: no store banner there.
     if (!import.meta.env.DEV) isManualInstall().then(setManual);
-    browser.storage.local.get(DEFAULTS).then((stored) => {
-      setState(stored as Settings);
+    loadSettings().then((stored) => {
+      setState(stored);
       // Browsers that stay open for days never fire onStartup, so the popup catches up.
-      if (Date.now() - (stored as Settings).updateCheckedAt > UPDATE_CHECK_MS) checkUpdate();
+      if (Date.now() - stored.updateCheckedAt > UPDATE_CHECK_MS) checkUpdate();
     });
 
-    return () => browser.storage.onChanged.removeListener(onChanged);
+    return unwatch;
   }, []);
 
   const lang = resolveLang(state?.lang ?? DEFAULTS.lang);
@@ -128,7 +108,7 @@ export default function App() {
   const set = (values: Partial<Settings>) => {
     // Optimistic: the slider must follow the pointer without waiting for storage.onChanged.
     setState((prev) => (prev ? { ...prev, ...values } : prev));
-    browser.storage.local.set(values);
+    saveSettings(values);
   };
   const toggle = (key: SwitchKey | 'matchStatsDetails' | 'enabled') => (checked: boolean) => set({ [key]: checked });
   // Clamped: values saved before the range changed may lie outside it.

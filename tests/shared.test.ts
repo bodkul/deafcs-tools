@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, DEFAULTS, isNewer, LIMITS } from '@/utils/shared';
+import { clamp, DEFAULTS, LIMITS } from '@/utils/settings';
+import { isNewer } from '@/utils/shared';
 
 describe('isNewer', () => {
   it('compares dotted versions as numbers', () => {

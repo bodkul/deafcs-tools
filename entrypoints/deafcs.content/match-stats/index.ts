@@ -1,3 +1,4 @@
+import { SETTINGS } from '@/utils/settings';
 import { log } from '@/utils/shared';
 import type { Common } from '../common';
 import { ensureStyle } from '../style';
@@ -63,7 +64,7 @@ export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common)
       e.preventDefault();
       e.stopPropagation();
       hidePop();
-      browser.storage.local.set({ matchStatsDetails: !details });
+      SETTINGS.matchStatsDetails.setValue(!details);
     },
     { capture: true },
   );

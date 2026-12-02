@@ -53,7 +53,9 @@ Layout:
 - `entrypoints/popup/`: settings popup (React, Tailwind CSS v4, theme in `style.css`).
 - `components/ui/`: [shadcn/ui](https://ui.shadcn.com) components on [Base UI](https://base-ui.com) (style `base-nova`); add more with `pnpm shadcn add <name>`. They import `cn()` straight from the [`cn`](https://github.com/shadcn-ui/cn) package.
 - `entrypoints/background.ts`: update check for manual installs; in Chrome, injects the content script into tabs open at install time.
-- `utils/shared.ts`: settings, defaults, logging.
+- `utils/settings.ts`: settings and their defaults, as WXT storage items (one per key in `browser.storage.local`);
+  how to change what a setting holds (a versioned migration) or rename one is in its comments.
+- `utils/shared.ts`: logging, the update check, the store links.
 - `utils/i18n.ts`, `utils/locales/`: texts of the popup and the deafcs.net pages, in the language picked in the popup
   (English, Russian, Ukrainian, Spanish, Brazilian Portuguese). `en.ts` is the source and types every key; `{{name}}`
   takes a value, and plurals use `_one` / `_few` / `_many` / `_other` keys (the ones each language has, picked with

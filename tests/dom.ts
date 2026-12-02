@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { type Common, createCommon } from '@/entrypoints/deafcs.content/common';
-import type { Settings } from '@/utils/shared';
+import type { Settings } from '@/utils/settings';
 
 // Storage promises, MutationObserver callbacks, then the 50 ms timer that coalesces mutations.
 export const settle = () => new Promise((r) => setTimeout(r, 80));

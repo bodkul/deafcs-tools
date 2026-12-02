@@ -2,7 +2,7 @@
 // running on it through the real createCommon (settings come from ./fake-browser).
 import { demoSettings } from './fake-browser';
 import './mock-stats';
-import type { ContentScriptContext } from 'wxt/utils/content-script-context';
+import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createCommon } from '@/entrypoints/deafcs.content/common';
 import { matchStats } from '@/entrypoints/deafcs.content/match-stats';
 import { LANGS } from '@/utils/i18n';
@@ -274,4 +274,6 @@ document.getElementById('skip')!.addEventListener('click', skipToVeto);
 if (!/^\/matches\/[^/]+\/?$/.test(location.pathname)) history.replaceState(null, '', '/matches/demo');
 
 reset();
-matchStats(createCommon({ isValid: true } as ContentScriptContext));
+// A real context (it only needs browser.runtime.id from ./fake-browser): features add their
+// listeners and timers through it.
+matchStats(createCommon(new ContentScriptContext('demo')));
