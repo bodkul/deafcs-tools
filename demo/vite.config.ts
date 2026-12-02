@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 
 // `pnpm demo`: the captain pick and map veto of a deafcs.net match, mocked, with the real
@@ -31,7 +32,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('..', import.meta.url)) },
   },
-  plugins: [mapPosters()],
+  plugins: [tailwindcss(), mapPosters()],
   server: {
     port: 5190,
     // match-stats only runs on /matches/<id>; the SPA fallback serves index.html there.

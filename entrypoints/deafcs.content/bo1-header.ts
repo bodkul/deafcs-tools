@@ -1,6 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
-import { ensureStyle } from './style';
+import { ensureStyle, ensureTailwind } from './style';
 import { MOVED } from './stats-timer';
 
 // Best of 1 on a match page (https://deafcs.net/matches/<id>): the one map's card in the left
@@ -53,21 +53,6 @@ const CSS = `
     mask-image: linear-gradient(180deg, #000 60%, transparent);
     pointer-events: none;
   }
-  /* The rewards button: the site's own ELO and XP spans (their colors), on a quiet chip. */
-  [${MARK}="rewards"] {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 28px;
-    padding: 0 10px;
-    border: 1px solid hsl(var(--tac-amber, 38 92% 50%) / 0.32);
-    border-radius: 6px;
-    background: rgb(10 10 12 / 0.55);
-    font-size: 12px;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  [${MARK}="rewards"]:hover, [${MARK}="rewards"][aria-expanded="true"] { background: rgb(255 255 255 / 0.06); }
   /* Open: the left column (with only the rewards card left in it) over the page, under the button. */
   [${MARK}="float"] {
     display: block !important;
@@ -85,6 +70,10 @@ const CSS = `
   [${MARK}="hidden"] { display: none !important; }
   [${MARK}="wide"] { grid-template-columns: minmax(0, 1fr) !important; }
 `;
+
+// The rewards button: the site's own ELO and XP spans (their colors), on a quiet chip.
+const REWARDS_BUTTON =
+  'tools:inline-flex tools:items-center tools:gap-8 tools:h-28 tools:px-10 tools:border tools:border-tac-amber/32 tools:rounded-[6px] tools:bg-[rgb(10_10_12/0.55)] tools:text-[12px] tools:whitespace-nowrap tools:cursor-pointer tools:hover:bg-white/6 tools:aria-expanded:bg-white/6';
 
 // Sets or clears a mark, touching the element only when it changes.
 function mark(el: Element, value: string | null) {
@@ -130,6 +119,7 @@ export function bo1Header({ ctx, feature, isMatchPage }: Common) {
     const column = slot?.parentElement;
     if (!slot || !column) return restore();
     ensureStyle(STYLE_ID, CSS);
+    ensureTailwind();
 
     // The card's poster is 400 or 800px wide (/_ipx/w_400/…), blurry across the header: the
     // site's resizer at 1600px (1600×856, ~185 KB), the original (2336×1250, ~360 KB) on 2x screens.
@@ -172,6 +162,7 @@ export function bo1Header({ ctx, feature, isMatchPage }: Common) {
       button = document.createElement('button');
       button.type = 'button';
       button.setAttribute(MARK, 'rewards');
+      button.className = REWARDS_BUTTON;
       actions.prepend(button);
     }
     const parts = REWARDS_PARTS.map((sel) => rewards.querySelector(sel)).filter((el): el is Element => !!el);

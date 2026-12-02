@@ -1,0 +1,22 @@
+/* Tailwind for what the content script adds to deafcs.net, as a string (style.ts → ensureTailwind()).
+   The site has its own Tailwind: ours is prefixed (tools:flex, --tools-*) so the classes and variables
+   never meet the site's, and has no preflight, which would reset the site's own elements.
+   The site's elements are restyled by plain CSS in each feature (ensureStyle), not here.
+   Utilities unlayered: the site's unlayered CSS would beat them from a layer. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tools);
+@import "tailwindcss/utilities.css" source(none);
+@source "./";
+
+@theme inline {
+  /* Spacing in px (tools:gap-5 is 5px), not rem: the site's root font size isn't ours to rely on. */
+  --spacing: 1px;
+  --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The site's theme (shadcn, HSL channels), and its amber accent. */
+  --color-fg: hsl(var(--foreground));
+  --color-muted-fg: hsl(var(--muted-foreground));
+  --color-line: hsl(var(--border));
+  --color-pop: hsl(var(--popover, var(--card)));
+  --color-tac-amber: hsl(var(--tac-amber, 38 92% 50%));
+  --color-good: hsl(142 65% 55%);
+  --color-bad: hsl(0 75% 65%);
+}

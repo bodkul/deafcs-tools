@@ -1,7 +1,7 @@
 import { SETTINGS } from '@/utils/settings';
 import { log } from '@/utils/shared';
 import type { Common } from '../common';
-import { ensureStyle } from '../style';
+import { ensureStyle, ensureTailwind } from '../style';
 import { createForms, type Queue } from './api';
 import { CSS, DETAILS, MARK, STYLE_ID } from './css';
 import {
@@ -15,7 +15,7 @@ import {
   TEAM_SELECTORS,
   VETO_MAP,
 } from './page';
-import { createRender, h } from './render';
+import { createRender, DETAILS_CLASS, h, POP_CLASS } from './render';
 import { createVeto } from './veto';
 
 // Recent form of the match players, from csdeaf.com (which reads the deafcs.net API): K/D, ADR,
@@ -83,11 +83,13 @@ export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common)
     if (!source || !strip || !document.body) return hidePop();
     let pop = document.querySelector<HTMLElement>(`body > [${MARK}="pop"]`);
     if (!pop) {
-      pop = h('div', { [MARK]: 'pop' }) as HTMLElement;
+      pop = h('div', { [MARK]: 'pop', class: POP_CLASS }) as HTMLElement;
       document.body.appendChild(pop);
     }
     popFor = block;
-    pop.replaceChildren(source.cloneNode(true));
+    const copy = source.cloneNode(true) as Element;
+    copy.className = DETAILS_CLASS.pop; // shown, and without the in-place card's own frame
+    pop.replaceChildren(copy);
     const r = strip.getBoundingClientRect();
     const width = Math.max(r.width, 300); // room for the role names in full
     pop.style.width = `${width}px`;
@@ -147,6 +149,7 @@ export function matchStats({ ctx, feature, t, isMatchPage, onSettings }: Common)
     load(queue, all, check);
 
     ensureStyle(STYLE_ID, CSS);
+    ensureTailwind();
     document.documentElement.toggleAttribute(DETAILS, details);
     if (picking) renderPick(queue);
     renderTeams(queue, teams);

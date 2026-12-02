@@ -48,6 +48,16 @@ export function teamRecord(forms: (PlayerForm | undefined)[], map: string) {
   return { ...sum, known, detailed };
 }
 
+// One block per team, team 1 in the tile's top left corner and team 2 in the top right: the team
+// tag in the team's color, then value and label rows (win rate with its matches, K/D, ADR). The
+// better of the two teams' values is green.
+const TILE =
+  'tools:absolute tools:top-6 tools:z-2 tools:grid tools:grid-cols-[auto_auto] tools:items-baseline tools:gap-x-4 tools:gap-y-1 tools:px-6 tools:py-4 tools:rounded-[6px] tools:bg-black/75 tools:text-white tools:font-ui tools:text-[11px]/[1.15] tools:font-semibold tools:tabular-nums tools:pointer-events-auto';
+const SIDE = ['tools:left-6', 'tools:right-6'];
+const HINT =
+  'tools:ml-5 tools:px-4 tools:rounded-[3px] tools:text-[9px] tools:font-extrabold tools:tracking-[0.06em] tools:uppercase tools:text-white';
+const HINT_COLOR = { ban: 'tools:bg-[hsl(0_70%_48%)]', pick: 'tools:bg-[hsl(142_60%_34%)]' };
+
 export function createVeto(t: T) {
   // Win rate, K/D and ADR of a team on a map, as numbers (null when there is nothing to count)
   // and as text.
@@ -114,18 +124,21 @@ export function createVeto(t: T) {
         const content = [
           h(
             'span',
-            { class: 'tag', style: `--team:${color}` },
+            { class: 'tools:col-span-full tools:font-bold tools:text-[var(--team,#fff)]', style: `--team:${color}` },
             tag,
-            ...(hint ? [h('span', { class: `hint ${hint}` }, hintText(hint))] : []),
+            ...(hint ? [h('span', { class: `${HINT} ${HINT_COLOR[hint]}` }, hintText(hint))] : []),
           ),
           ...rows.flatMap((row, k) => {
             const vs = other[k]?.value;
             const best = row.value != null && vs != null && row.value > vs;
-            return [h('span', { class: best ? 'v best' : 'v' }, row.text), h('span', { class: 'l' }, row.label)];
+            return [
+              h('span', { class: `tools:text-right ${best ? 'tools:text-[hsl(142_70%_60%)]' : ''}` }, row.text),
+              h('span', { class: 'tools:text-[10px] tools:font-medium tools:opacity-65' }, row.label),
+            ];
           }),
         ];
         const key = `${queue}:${map}:${tag}:${color}:${hint}:${rows.map((row) => row.text + row.label)}:${other.map((row) => row.text)}`;
-        put(tile, `map-${i + 1}`, key, content, title);
+        put(tile, `map-${i + 1}`, `${TILE} ${SIDE[i]}`, key, content, title);
       });
     }
   }

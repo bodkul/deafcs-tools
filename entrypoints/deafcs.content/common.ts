@@ -3,6 +3,7 @@ import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { translate, type StringKey } from '@/utils/i18n';
 import { DEFAULTS, loadSettings, type Settings, watchSettings } from '@/utils/settings';
 import { error, log } from '@/utils/shared';
+import { ensureTailwind, TAILWIND_CSS } from './style';
 
 type SettingsListener = (settings: Settings, changedKeys: string[]) => void;
 
@@ -14,40 +15,12 @@ export interface FeatureOptions {
 }
 
 // Same dark theme and amber accent as the popup (entrypoints/popup/style.css). Always dark: the
-// site is dark too. Shadow DOM isolates it from site CSS.
-const TOAST_CSS = `
-  :host { all: initial; }
-  .list { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  .toast {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 220px;
-    padding: 11px 16px 11px 12px;
-    border-radius: 12px;
-    border: 1px solid rgb(245 165 36 / 0.35);
-    background: #12151c;
-    color: #eef1f6;
-    font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 0 18px rgb(245 165 36 / 0.15);
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.2s, transform 0.2s;
-  }
-  .toast.show { opacity: 1; transform: none; }
-  .icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 9999px;
-    background: #f5a524;
-    color: #1a1204;
-    font-size: 12px;
-    font-weight: 800;
-  }
-`;
+// site is dark too. Shadow DOM isolates it from site CSS; tailwind.css goes in with it.
+const TOAST_LIST = 'tools:flex tools:flex-col tools:items-end tools:gap-8';
+const TOAST =
+  'tools:flex tools:items-center tools:gap-10 tools:min-w-220 tools:py-11 tools:pr-16 tools:pl-12 tools:rounded-[12px] tools:border tools:border-[rgb(245_165_36/0.35)] tools:bg-[#12151c] tools:text-[#eef1f6] tools:font-ui tools:text-[13px]/[1.4] tools:font-semibold tools:shadow-[0_10px_30px_rgb(0_0_0/0.5),0_0_18px_rgb(245_165_36/0.15)] tools:opacity-0 tools:translate-y-8 tools:transition-[opacity,translate] tools:duration-200 tools:data-show:opacity-100 tools:data-show:translate-y-0';
+const TOAST_ICON =
+  'tools:flex-none tools:grid tools:place-items-center tools:size-22 tools:rounded-full tools:bg-[#f5a524] tools:text-[#1a1204] tools:text-[12px] tools:font-extrabold';
 
 // "Match Found" dialogs (used by Auto-Ready and Auto Join).
 // The site in English or Russian.
@@ -120,7 +93,10 @@ export function createCommon(ctx: ContentScriptContext) {
   let toastHost: HTMLDivElement | null = null;
 
   function toastList(): Element {
-    if (toastHost?.isConnected) return toastHost.shadowRoot!.querySelector('.list')!;
+    if (toastHost?.isConnected) return toastHost.shadowRoot!.lastElementChild!;
+    // In the document too: the variables of Tailwind's shadows and translations are registered
+    // (@property) only from there.
+    ensureTailwind();
     toastHost = document.createElement('div');
     toastHost.style.cssText =
       'position:fixed;inset:auto 24px 24px auto;margin:0;padding:0;border:0;' +
@@ -128,9 +104,9 @@ export function createCommon(ctx: ContentScriptContext) {
 
     const root = toastHost.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = TOAST_CSS;
+    style.textContent = `:host { all: initial; } ${TAILWIND_CSS}`;
     const list = document.createElement('div');
-    list.className = 'list';
+    list.className = TOAST_LIST;
     root.append(style, list);
 
     document.documentElement.appendChild(toastHost);
@@ -139,28 +115,27 @@ export function createCommon(ctx: ContentScriptContext) {
       toastHost.popover = 'manual';
       toastHost.showPopover();
     }
-    return root.querySelector('.list')!;
+    return list;
   }
 
   function toast(text: string, ms = 2500) {
     const list = toastList();
     const host = toastHost!;
     const el = document.createElement('div');
-    el.className = 'toast';
+    el.className = TOAST;
     const icon = document.createElement('span');
-    icon.className = 'icon';
+    icon.className = TOAST_ICON;
     icon.textContent = '✓';
     const label = document.createElement('span');
-    label.className = 'text';
     label.textContent = text;
     el.append(icon, label);
     list.appendChild(el);
 
     el.getBoundingClientRect(); // force layout so the fade-in transition runs
-    el.classList.add('show');
+    el.dataset.show = '';
 
     setTimeout(() => {
-      el.classList.remove('show');
+      delete el.dataset.show;
       setTimeout(() => {
         el.remove();
         if (!list.childElementCount) {

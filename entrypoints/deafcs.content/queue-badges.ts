@@ -1,6 +1,6 @@
 import { log } from '@/utils/shared';
 import type { Common } from './common';
-import { ensureStyle } from './style';
+import { ensureStyle, ensureTailwind } from './style';
 
 // Play in the sidebar (every deafcs.net page): a badge per matchmaking mode with the number of
 // players queued in it, in the mode's color, instead of the site's single amber total. The numbers
@@ -24,30 +24,13 @@ const MODES = [
   { key: 'Duel', label: '1v1', name: 'Duel', rgb: '34 211 238' },
 ] as const;
 
-// The site's sidebar badge (18px, 3px corners, 11px bold figures), per mode color. The site's own
-// total badge on Play is hidden while ours are shown.
-const CSS = `
-  [${MARK}] {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    height: 18px;
-    min-width: 18px;
-    padding: 0 4px;
-    border: 1px solid rgb(var(--q) / 0.45);
-    border-radius: 3px;
-    background: rgb(var(--q) / 0.14);
-    color: rgb(var(--q));
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  [${MARK}] > b { font-size: 9px; font-weight: 700; opacity: 0.75; letter-spacing: 0.02em; }
-  a[${LINK_MARK}] > span[aria-hidden="true"]:not([${MARK}]) { display: none !important; }
-`;
+// The site's sidebar badge (18px, 3px corners, 11px bold figures), in the mode's color (--q).
+const BADGE =
+  'tools:inline-flex tools:shrink-0 tools:items-center tools:justify-center tools:gap-3 tools:h-18 tools:min-w-18 tools:px-4 tools:border tools:border-[rgb(var(--q)/0.45)] tools:rounded-[3px] tools:bg-[rgb(var(--q)/0.14)] tools:text-[rgb(var(--q))] tools:text-[11px] tools:leading-none tools:font-bold tools:tabular-nums';
+const BADGE_LABEL = 'tools:text-[9px] tools:font-bold tools:opacity-75 tools:tracking-[0.02em]';
+
+// The site's own total badge on Play is hidden while ours are shown.
+const CSS = `a[${LINK_MARK}] > span[aria-hidden="true"]:not([${MARK}]) { display: none !important; }`;
 
 type Counts = Record<string, number>;
 
@@ -93,6 +76,7 @@ export function queueBadges({ ctx, feature, t }: Common) {
       return;
     }
     ensureStyle(STYLE_ID, CSS);
+    ensureTailwind();
     if (!link.hasAttribute(LINK_MARK)) link.setAttribute(LINK_MARK, '');
     for (const el of document.querySelectorAll(`[${MARK}]`)) {
       if (el.parentElement !== link || !shown.some((m) => m.key === el.getAttribute(MARK))) el.remove();
@@ -103,6 +87,7 @@ export function queueBadges({ ctx, feature, t }: Common) {
         badge = document.createElement('span');
         badge.setAttribute(MARK, mode.key);
         badge.setAttribute('aria-hidden', 'true');
+        badge.className = BADGE;
         badge.style.setProperty('--q', mode.rgb);
       }
       return badge;
@@ -118,6 +103,7 @@ export function queueBadges({ ctx, feature, t }: Common) {
       const text = String(count);
       if (badge.lastChild?.textContent !== text || badge.firstElementChild?.textContent !== mode.label) {
         const label = document.createElement('b');
+        label.className = BADGE_LABEL;
         label.textContent = mode.label;
         badge.replaceChildren(label, text);
       }

@@ -1,6 +1,6 @@
 import { FETCH_TIMEOUT_MS, log, warn } from '@/utils/shared';
 import type { Common } from './common';
-import { ensureStyle } from './style';
+import { ensureTailwind } from './style';
 
 // Watch in the sidebar (every deafcs.net page): next to the site's red badge (live matches), a
 // purple one with the number of players streaming on Twitch now, the "Live now" cards of
@@ -14,31 +14,12 @@ const REFRESH_MS = 60_000;
 const WATCH_LINK = 'a[data-nav-key="watch"]';
 
 const MARK = 'data-deafcs-streams';
-const STYLE_ID = 'deafcs-watch-streams';
 
 // The site's sidebar badge (18px, 3px corners, 11px bold figures), in Twitch purple: the color of
-// the site's "Watch on Twitch" buttons.
-const CSS = `
-  [${MARK}] {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    height: 18px;
-    min-width: 18px;
-    padding: 0 5px;
-    border: 1px solid rgb(145 70 255 / 0.5);
-    border-radius: 3px;
-    background: rgb(145 70 255 / 0.15);
-    color: #bf94ff;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  [${MARK}] > i { width: 5px; height: 5px; border-radius: 9999px; background: currentColor; }
-`;
+// the site's "Watch on Twitch" buttons. A dot, then the number.
+const BADGE =
+  'tools:inline-flex tools:shrink-0 tools:items-center tools:justify-center tools:gap-4 tools:h-18 tools:min-w-18 tools:px-5 tools:border tools:border-[rgb(145_70_255/0.5)] tools:rounded-[3px] tools:bg-[rgb(145_70_255/0.15)] tools:text-[#bf94ff] tools:text-[11px] tools:leading-none tools:font-bold tools:tabular-nums';
+const DOT = 'tools:size-5 tools:rounded-full tools:bg-current';
 
 interface LiveStream {
   channel?: string | null;
@@ -57,7 +38,6 @@ function countStreams(data: { official?: LiveStream | null; mains?: LiveStream[]
 }
 
 function restore() {
-  document.getElementById(STYLE_ID)?.remove();
   for (const el of document.querySelectorAll(`[${MARK}]`)) el.remove();
 }
 
@@ -94,16 +74,21 @@ export function watchStreams({ ctx, feature, t, isAlive }: Common) {
     const link = document.querySelector(WATCH_LINK);
     let badge = document.querySelector<HTMLElement>(`[${MARK}]`);
     if (!link || !count) return badge?.remove();
-    ensureStyle(STYLE_ID, CSS);
+    ensureTailwind();
     if (badge?.parentElement !== link) {
       badge?.remove();
       badge = document.createElement('span');
       badge.setAttribute(MARK, '');
+      badge.className = BADGE;
       badge.setAttribute('aria-hidden', 'true');
       link.appendChild(badge);
     }
     const text = String(count);
-    if (badge.textContent !== text) badge.replaceChildren(document.createElement('i'), text);
+    if (badge.textContent !== text) {
+      const dot = document.createElement('i');
+      dot.className = DOT;
+      badge.replaceChildren(dot, text);
+    }
     const title = t('watchStreamsTitle', { count }); // the language may change
     if (badge.title !== title) badge.title = title;
   }

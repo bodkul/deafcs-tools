@@ -34,7 +34,8 @@ describe("a player's block", () => {
     createRender(t).renderForm(host, 'player', 'competitive', A, form(A));
     const block = host.querySelector('[data-deafcs-stats="player"]');
     expect(texts(block, '.stats b')).toEqual(['1.25', '60', '60%', '48%']);
-    expect([...block!.querySelectorAll('.stats b')].map((b) => b.className)).toEqual(['good', 'bad', 'good', '']);
+    const tone = (b: Element) => b.className.match(/tools:text-(good|bad|fg)(?!\S)/)?.[1];
+    expect([...block!.querySelectorAll('.stats b')].map(tone)).toEqual(['good', 'bad', 'good', 'fg']);
     expect(block?.querySelector('.meta')?.textContent).toBe('20 matches · 12W 8LELO +54');
     expect(texts(block, '.maps .n')).toEqual(['ANC', 'ANU', 'INF', 'MIR', 'NUK', 'DUS', 'CBL', 'CAC']);
     expect(texts(block, '.maps b')[3]).toBe('1.20'); // de_mirage: 120 / 100
